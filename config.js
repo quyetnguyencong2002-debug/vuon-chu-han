@@ -1,13 +1,9 @@
-/* Dán cấu hình Firebase của bạn vào đây (Firebase console → Project settings → Your apps → SDK setup and configuration → Config).
-   Để trống (null) thì game vẫn chạy, nhưng tiến độ chỉ lưu trên trình duyệt. */
-window.FIREBASE_CONFIG = null;
-/* Ví dụ:
+/* Cấu hình Firebase của Vườn Chữ Hán (thông tin công khai của ứng dụng web; dữ liệu được bảo vệ bằng luật Firestore). */
 window.FIREBASE_CONFIG = {
-  apiKey: "AIza...",
+  apiKey: "AIzaSyC5lLM1HM3RySt1Fkj0FupDdQcY7HP5arA",
   authDomain: "vuon-chu-han.firebaseapp.com",
   projectId: "vuon-chu-han",
-  storageBucket: "vuon-chu-han.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abc123"
+  storageBucket: "vuon-chu-han.firebasestorage.app",
+  messagingSenderId: "1014234964647",
+  appId: "1:1014234964647:web:ed8c9353dbf73aaa1bb182"
 };
-*/
