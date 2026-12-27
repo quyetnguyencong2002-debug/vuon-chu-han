@@ -194,8 +194,8 @@ function hvOf(hz){return [...hz].map(ch=>HZ[ch]?HZ[ch][0]:'').filter(Boolean).jo
 /* ---------- UI shell ---------- */
 let tab='home',plotLv=1,colLv=1,colQ='',colStage=-1,colLimit=120;
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
-function setTab(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();scrollTo(0,0)}
-function render(){if(!authKnown)return;if(FBCFG&&AUTH&&!USER&&!isGuest())return renderLogin();if(USER&&!syncReady)return renderLoading('Đang tải vườn…');if(!S.set.onb)return renderOnb();$('#nav').classList.remove('hide');if(tab==='home')renderHome();else if(tab==='les')renderLes();else if(tab==='lis')renderLis();else if(tab==='rf')renderRf();else if(tab==='dic')renderDic();else if(tab==='col')renderCol();else renderSet()}
+function setTab(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||(t==='doc'&&b.dataset.tab==='lis')));render();scrollTo(0,0)}
+function render(){if(!authKnown)return;if(FBCFG&&AUTH&&!USER&&!isGuest())return renderLogin();if(USER&&!syncReady)return renderLoading('Đang tải vườn…');if(!S.set.onb)return renderOnb();$('#nav').classList.remove('hide');if(tab==='home')renderHome();else if(tab==='les')renderLes();else if(tab==='lis')renderLis();else if(tab==='rf')renderRf();else if(tab==='dic')renderDic();else if(tab==='doc')renderDoc();else if(tab==='col')renderCol();else renderSet()}
 const LOUPE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const GEAR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g){e.preventDefault();setTab(g.dataset.go)}});
@@ -498,7 +498,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='1.6.1';
+const APP_VER='1.7.0';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -596,7 +596,7 @@ let PG=null;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function lisScore(k){return (S.les||{})[k]||{}}
 function renderLis(){if(!lisLv)lisLv=Math.min(6,plotLv||1);if(!LIS){$('#app').innerHTML=topBar()+'<div class="box"><p class="small">Đang tải bài nghe…</p></div>';loadListen().then(()=>{if(tab==='lis')renderLis()}).catch(()=>{$('#app').innerHTML=topBar()+'<div class="box"><p>Chưa tải được bài nghe. Kiểm tra mạng rồi mở lại tab này.</p></div>'});return}
   const q2=LIS.q2.filter(x=>x.lv===lisLv),q3=LIS.q3.filter(x=>x.lv===lisLv),ps=LIS.p.filter(x=>x.lv===lisLv);const s2=lisScore('l2-'+lisLv);
-  $('#app').innerHTML=topBar()+'<section class="hero"><h1>Luyện nghe</h1><p>Nghe rồi chọn đáp án đúng như phần nghe của đề thi: hỏi đáp ngắn và hội thoại. Câu nào chọn sai, các từ trong câu được đưa về vườn để tưới lại.</p></section>'+
+  $('#app').innerHTML=topBar()+segBar('lis')+'<section class="hero"><h1>Luyện nghe</h1><p>Nghe rồi chọn đáp án đúng như phần nghe của đề thi: hỏi đáp ngắn và hội thoại. Câu nào chọn sai, các từ trong câu được đưa về vườn để tưới lại.</p></section>'+
   '<div class="chips">'+[1,2,3,4,5,6].map(l=>'<button data-sl="'+l+'" class="'+(l===lisLv?'on':'')+'">'+LVNAMES[l]+'</button>').join('')+'</div>'+
   '<div class="box"><h2>Hỏi đáp</h2><p class="small">Nghe một câu hỏi và ba câu trả lời A, B, C. Chọn câu trả lời phù hợp. Đáp án không hiện chữ cho tới khi bạn chọn.</p>'+
   '<div class="lisrow"><span>'+q2.length+' câu'+(s2.s!=null?' · lần gần nhất <b class="score'+(s2.s>=90?' hi':'')+'">'+s2.s+'%</b>':'')+'</span><button class="btn" id="go2"'+(q2.length?'':' disabled')+'>Bắt đầu '+Math.min(10,q2.length)+' câu</button></div></div>'+
@@ -604,7 +604,7 @@ function renderLis(){if(!lisLv)lisLv=Math.min(6,plotLv||1);if(!LIS){$('#app').in
   q3.map((x,i)=>{const sc=lisScore('d-'+x.id);return '<button class="wrow lrow" data-d="'+x.id+'"><span class="lno">'+(i+1)+'</span><span class="t">Hội thoại '+(i+1)+'<br><small>'+x.l.length+' lượt nói · 3 câu hỏi</small></span><span class="due">'+(sc.s!=null?'<b class="score'+(sc.s>=90?' hi':'')+'">'+sc.s+'%</b>':'')+'</span></button>'}).join('')+'</div></div>'+
   (ps.length?'<div class="box" style="margin-top:12px"><h2>Nghe chép đoạn</h2><p class="small">Các đoạn này cũng hiện ngay sau bài học tương ứng trong tab Chính tả.</p><div class="wlist">'+
   ps.map(p=>{const L=PBY[p.id],sc=lesScore(L);return '<button class="wrow lrow psg" data-p="'+esc(L.key)+'"><span class="lno">✎</span><span class="t">'+esc(p.t)+'<br><small>'+p.s.length+' câu · sau '+esc(LBY[p.at]?lesName(LBY[p.at]):p.at)+'</small></span><span class="due">'+(sc.s!=null?'<b class="score'+(sc.s>=90?' hi':'')+'">'+sc.s+'%</b>':'')+'</span></button>'}).join('')+'</div></div>':'');
-  document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{lisLv=+b.dataset.sl;renderLis()});
+  bindSeg();document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{lisLv=+b.dataset.sl;renderLis()});
   $('#go2').onclick=()=>startP2(lisLv);$('#go3').onclick=()=>startP3(prio(q3,x=>'d-'+x.id).slice(0,3));
   document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>startP3([LIS.q3.find(x=>x.id===b.dataset.d)]));
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>startPassage(b.dataset.p))}
@@ -849,6 +849,51 @@ function hwPad(onPick){const wrap=document.createElement('div');wrap.className='
   cv.style.touchAction='none';
   wrap.querySelector('[data-h="undo"]').onclick=()=>{strokes.pop();grid();show()};wrap.querySelector('[data-h="clr"]').onclick=()=>{strokes.length=0;grid();show()};
   grid();loadHW().catch(()=>{});return wrap}
+
+/* ---------- đọc hiểu (kiểu TOEIC Part 4: đọc đoạn, trả lời 5 câu) ---------- */
+let RD=null,RDP=null,docLv=0,RX=null;
+const RDK={so:'Số liệu, thời gian',tg:'Số liệu, thời gian',ct:'Chi tiết',y:'Ý chính, nguyên nhân',sl:'Suy luận, đúng sai',tu:'Nghĩa của từ'};
+const RDTIP={so:'Gạch chân mọi con số và mốc giờ trong đoạn, ghi chú mỗi số đi với việc gì. Đề hay đặt bẫy bằng một con số khác cũng có trong đoạn.',
+ ct:'Tìm từ khóa của câu hỏi (ai, ở đâu, làm gì) rồi dò đúng câu chứa từ đó và đọc hết cả câu, đừng chỉ nhìn vài chữ.',
+ y:'Chú ý câu đầu, câu cuối và các từ nối như 因为, 所以, 但是, 可是, 其实. Ý chính và lý do thường nằm ngay sau chúng.',
+ sl:'So từng đáp án với đoạn văn và loại đáp án trái với đoạn. Câu hỏi có 不, 没 thì chọn điều KHÔNG được nói tới.',
+ tu:'Đoán nghĩa từ ngữ cảnh: đọc câu trước và câu sau, xem từ đó đứng ở vị trí nào và nói về cái gì.'};RDTIP.tg=RDTIP.so;
+function loadRead(){if(RD)return Promise.resolve(RD);if(!RDP)RDP=fetch('data/reading.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(RD=j.r)).catch(e=>{RDP=null;throw e});return RDP}
+function segBar(on){return '<div class="seg"><button data-seg="lis" class="'+(on==='lis'?'on':'')+'">Nghe</button><button data-seg="doc" class="'+(on==='doc'?'on':'')+'">Đọc hiểu</button></div>'}
+function bindSeg(){document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>setTab(b.dataset.seg))}
+function renderDoc(){if(!docLv)docLv=Math.min(6,plotLv||1);
+  if(!RD){$('#app').innerHTML=topBar()+segBar('doc')+'<div class="box"><p class="small">Đang tải bài đọc…</p></div>';bindSeg();loadRead().then(()=>{if(tab==='doc')renderDoc()}).catch(()=>{$('#app').innerHTML=topBar()+segBar('doc')+'<div class="box"><p>Chưa tải được bài đọc. Kiểm tra mạng rồi mở lại.</p></div>';bindSeg()});return}
+  const list=prio(RD.filter(x=>x.lv===docLv),x=>'r-'+x.id);const done=list.filter(x=>(S.les||{})['r-'+x.id]).length;
+  $('#app').innerHTML=topBar()+segBar('doc')+'<section class="hero"><h1>Đọc hiểu</h1><p>Đọc một đoạn chữ Hán rồi trả lời 5 câu hỏi như phần đọc của đề thi. Nộp bài xong, mỗi câu sai được chỉ rõ đáp án nằm ở câu nào trong đoạn, vì sao sai và cách làm tốt hơn lần sau.</p></section>'+
+  '<div class="chips">'+[1,2,3,4,5,6].map(l=>'<button data-dl="'+l+'" class="'+(l===docLv?'on':'')+'">'+LVNAMES[l]+'</button>').join('')+'</div>'+
+  '<div class="box"><div class="lisrow"><span>'+list.length+' bài · đã làm '+done+'</span>'+(list.length?'<button class="btn" id="dgo">Làm bài tiếp</button>':'')+'</div>'+
+  list.map(x=>{const sc=(S.les||{})['r-'+x.id];return '<button class="lrow" data-rd="'+x.id+'"><span>'+esc(x.t)+'<small>'+x.s.length+' câu · 5 câu hỏi</small></span><b>'+(sc?(sc.b||sc.s)+'%':'Mới')+'</b></button>'}).join('')+'</div>';
+  bindSeg();document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{docLv=+b.dataset.dl;renderDoc()});
+  const g=$('#dgo');if(g)g.onclick=()=>startRead(list[0]);document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>startRead(RD.find(x=>x.id===b.dataset.rd)))}
+function startRead(r){if(!r)return;ctx();RX={r,pick:[],done:false,py:false,vi:false};$('#game').classList.remove('hide');document.body.style.overflow='hidden';showRead()}
+function showRead(){const {r,pick,done}=RX;const evs=new Set();if(done)r.qs.forEach((q,i)=>{if(pick[i]!==q.a)evs.add(q.ev)});
+  const ok=done?r.qs.filter((q,i)=>pick[i]===q.a).length:0;
+  const passage='<div class="rpass">'+r.s.map(([zh,p],i)=>'<span class="rs'+(evs.has(i+1)?' ev':'')+'">'+(done?'<sup>'+(i+1)+'</sup>':'')+esc(zh)+(RX.py?'<small class="py">'+esc(p)+'</small>':'')+'</span>').join('')+'</div>'+(RX.vi?'<div class="rvi small">'+esc(r.vi)+'</div>':'');
+  const qs=r.qs.map((q,i)=>{const right=done&&pick[i]===q.a;return '<div class="rq'+(done?(right?' good':' bad'):'')+'"><div class="rqh"><b>'+(i+1)+'.</b> '+esc(q.q[0])+(RX.py?' <small class="py">'+esc(q.q[1])+'</small>':'')+(RX.vi||done?'<div class="small">'+esc(q.q[2])+'</div>':'')+'</div>'+
+    '<div class="p3o">'+q.o.map((o,j)=>'<button data-q="'+i+'" data-o="'+j+'" class="'+(pick[i]===j?'sel ':'')+(done?(j===q.a?'right':pick[i]===j?'wrong':'dim'):'')+'"'+(done?' disabled':'')+'><span class="k">'+'ABCD'[j]+'</span><span><span class="zh">'+esc(o[0])+'</span>'+(RX.py?'<small class="py">'+esc(o[1])+'</small>':'')+(done||RX.vi?'<small>'+esc(o[2])+'</small>':'')+'</span></button>').join('')+'</div>'+
+    (done?'<div class="rexp">'+(right?'Đúng. ':'Đáp án đúng là <b>'+'ABCD'[q.a]+'</b>. ')+'<span class="small">Dạng câu: '+esc(RDK[q.k]||'')+' · dẫn chứng ở câu '+q.ev+' của đoạn</span><div>'+esc(q.x)+'</div></div>':'')+'</div>'}).join('');
+  let tips='';if(done){const wk={};r.qs.forEach((q,i)=>{if(pick[i]!==q.a){const k=q.k==='tg'?'so':q.k;wk[k]=(wk[k]||0)+1}});
+    tips=Object.keys(wk).length?'<div class="box rtips"><h2>Gợi ý cho lần sau</h2>'+Object.keys(wk).map(k=>'<div><b>'+esc(RDK[k])+' (sai '+wk[k]+')</b>: '+esc(RDTIP[k])+'</div>').join('')+(RX.srs?'<div class="srs">'+RX.srs+'</div>':'')+'</div>':'<div class="box rtips"><h2>Làm rất tốt</h2><div>Đúng cả 5 câu. Thử đọc lại một lượt không bật pinyin để luyện đọc nhanh hơn.</div>'+(RX.srs?'<div class="srs">'+RX.srs+'</div>':'')+'</div>'}
+  $('#game').innerHTML='<div class="gwrap">'+'<div class="ghead"><button class="x" id="qx" aria-label="Thoát">×</button><div class="prog"><i style="width:'+(done?100:pick.filter(x=>x!=null).length/5*100)+'%"></i></div><div class="combo">'+(done?ok+'/5':'')+'</div></div>'+
+  '<div class="qlabel"><b>Đọc hiểu · '+esc(LVNAMES[r.lv])+'</b> · '+esc(r.t)+'</div><div class="ltog"><button id="tpy" class="'+(RX.py?'on':'')+'">Pinyin</button><button id="tvi2" class="'+(RX.vi?'on':'')+'">Tiếng Việt</button></div>'+passage+
+  (done?'<div class="dfb '+(ok===5?'good':ok>=3?'mid':'bad')+'"><h3>Đúng '+ok+' / 5 câu</h3><div class="small">Câu có nền vàng trong đoạn là nơi chứa đáp án của các câu bạn làm sai.</div></div>':'')+qs+tips+
+  '<div class="btnrow">'+(done?'<button class="btn" id="rnext">Bài tiếp</button><button class="btn ghost" id="rback">Về danh sách</button>':'<button class="btn" id="rsub"'+(pick.filter(x=>x!=null).length<5?' disabled':'')+'>Nộp bài</button>')+'</div></div>';
+  $('#qx').onclick=quitRead;$('#tpy').onclick=()=>{RX.py=!RX.py;showRead()};$('#tvi2').onclick=()=>{RX.vi=!RX.vi;showRead()};
+  if(!done){document.querySelectorAll('.rq [data-q]').forEach(b=>b.onclick=()=>{RX.pick[+b.dataset.q]=+b.dataset.o;const y=$('#game').scrollTop;showRead();$('#game').scrollTop=y});const sb=$('#rsub');if(sb)sb.onclick=submitRead}
+  else{$('#rnext').onclick=()=>{const L=prio(RD.filter(x=>x.lv===r.lv&&x.id!==r.id),x=>'r-'+x.id);if(L.length)startRead(L[0]);else quitRead()};$('#rback').onclick=quitRead}}
+function submitRead(){const {r,pick}=RX;if(RX.done)return;RX.done=true;let ok=0,wrongT=[];
+  r.qs.forEach((q,i)=>{inc('ans');if(pick[i]===q.a){ok++;inc('correct')}else wrongT.push(r.s[q.ev-1][0])});
+  const gain=ok*10+(ok===5?15:0);addXP(gain);fly('+'+gain);sfx(ok===5?'end':ok>=3?'ok':'bad');
+  const got=wrongT.length?thirst(pickWords(wrongT,5,r.lv)):[];const sown=sow(r.s.map(x=>x[0]),r.lv,4);
+  RX.srs=(got.length?thirstText(got):'')+(sown.length?(got.length?'<br>':'')+plant(1)+'Gieo vào vườn: '+sown.map(h=>'<b>'+esc(h)+'</b> '+esc(IDX[h].vi)).join(', '):'');
+  const pct=ok*20,k='r-'+r.id,sc=(S.les||(S.les={}))[k]||{};sc.s=pct;sc.b=Math.max(sc.b||0,pct);sc.n=(sc.n||0)+1;sc.d=dayKey();S.les[k]=sc;S.les.upd=Date.now();
+  inc('rounds');if(ok===5)inc('perfect');bumpStreak();checkQuests();save();showRead();$('#game').scrollTop=0}
+function quitRead(){RX=null;$('#game').classList.add('hide');document.body.style.overflow='';save();if(tab==='doc')renderDoc();else render()}
 
 /* ---------- từ điển (CVDICT, CC BY-SA 4.0) ---------- */
 let DIC=null,DICP=null,dicQ='',dicLim=40,dicHW=false;

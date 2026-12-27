@@ -281,6 +281,16 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid var(--li
 .hwpad canvas{width:100%;max-width:320px;aspect-ratio:1;display:block;margin:0 auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .hwbtn{display:flex;gap:8px;justify-content:center;margin-top:8px}.hwc{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .hwch{font-size:26px;min-width:48px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 12px}
+.seg button{flex:1;padding:9px 0;border-radius:10px;font-weight:700;color:var(--mut)}.seg button.on{background:var(--leaf);color:#fff}
+.lrow{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:12px;border-top:1px solid var(--line);color:inherit}
+.lrow span small{display:block;color:var(--mut);font-size:13px}.lrow b{color:var(--leaf)}
+.rpass{font-size:20px;line-height:1.9;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:6px 0 10px}
+.rpass .rs small.py{display:block;font-size:13px;line-height:1.3;color:var(--mut);margin-bottom:4px}.rpass .rs.ev{background:color-mix(in srgb,var(--sun) 35%,transparent);border-radius:6px}
+.rpass sup{font-size:11px;color:var(--leaf);font-weight:800;margin-right:2px}.rvi{margin:-4px 0 10px;line-height:1.6}
+.rq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}.rq.good{border-color:var(--leaf)}.rq.bad{border-color:#c8372d}
+.rqh{font-size:17px}.rqh small.py{display:block;font-size:12px;color:var(--mut)}.rq .p3o button .k{font-weight:800;color:var(--mut);flex:none}
+.rexp{margin-top:8px;font-size:14px;line-height:1.5}.rexp div{margin-top:4px}.rtips{margin-top:12px}.rtips div{margin-top:6px;line-height:1.5}
 /* chân trang */
 .foot{max-width:760px;margin:-80px auto 0;padding:10px 16px 92px;text-align:center;font-size:12px;color:var(--mut)}
 </style>
@@ -292,7 +302,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid var(--li
 <nav id="nav" class="hide">
  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21V11"/><path d="M12 13c-4 0-6-3-6-7 4 0 6 3 6 7z"/><path d="M12 11c0-4 2-7 7-7 0 4-3 7-7 7z"/></svg>Vườn</button>
  <button data-tab="les"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2.5" y="14" width="4.5" height="7" rx="1.5"/><rect x="17" y="14" width="4.5" height="7" rx="1.5"/></svg>Chính tả</button>
- <button data-tab="lis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Luyện nghe</button>
+ <button data-tab="lis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Luyện tập</button>
  <button data-tab="col"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Bộ sưu tập</button>
  <button data-tab="rf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Phản xạ</button>
 </nav>
