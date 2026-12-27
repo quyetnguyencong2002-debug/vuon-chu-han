@@ -508,7 +508,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.0.2';
+const APP_VER='2.0.3';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -536,7 +536,17 @@ const QUOTES=[
 ['世上无难事，只怕有心人。','Shì shàng wú nán shì, zhǐ pà yǒu xīn rén.','Trên đời không có việc gì khó, chỉ sợ người không có lòng.','Cổ ngữ','恒','Chữ Hán không khó bằng sự bỏ cuộc.',5],
 ['今天多学一个字，明天少求一个人。','Jīntiān duō xué yí gè zì, míngtiān shǎo qiú yí gè rén.','Hôm nay học thêm một chữ, ngày mai bớt phải nhờ một người.','Vườn Chữ Hán','自','Tự mình giỏi lên để không phải nhờ ai.',3],
 ['父母渐老，我要强大起来。','Fùmǔ jiàn lǎo, wǒ yào qiángdà qǐlái.','Bố mẹ già đi từng ngày, con phải mạnh mẽ lên.','Vườn Chữ Hán','孝','Bố mẹ vất vả cả đời. Đến lượt bạn gánh vác.',2],
-['想大事，做大事，从每天五个字开始。','Xiǎng dà shì, zuò dà shì, cóng měi tiān wǔ gè zì kāishǐ.','Nghĩ việc lớn, làm việc lớn, bắt đầu từ năm chữ mỗi ngày.','Vườn Chữ Hán','梦','Việc lớn được xây bằng những ngày nhỏ.',0]];
+['想大事，做大事，从每天五个字开始。','Xiǎng dà shì, zuò dà shì, cóng měi tiān wǔ gè zì kāishǐ.','Nghĩ việc lớn, làm việc lớn, bắt đầu từ năm chữ mỗi ngày.','Vườn Chữ Hán','梦','Việc lớn được xây bằng những ngày nhỏ.',0],
+['鸟欲高飞先振翅，人求上进先读书。','Niǎo yù gāo fēi xiān zhèn chì, rén qiú shàngjìn xiān dú shū.','Chim muốn bay cao trước phải vỗ cánh, người muốn tiến lên trước phải đọc sách.','Cổ ngữ','飞','Muốn bay cao thì hôm nay phải vỗ cánh: học thêm vài chữ.',4],
+['养儿方知父母恩。','Yǎng ér fāng zhī fùmǔ ēn.','Có nuôi con mới biết ơn cha mẹ.','Cổ ngữ','恩','Đừng đợi tới lúc đó mới hiểu. Thương bố mẹ thì cố gắng từ bây giờ.',2],
+['人穷志不穷。','Rén qióng zhì bù qióng.','Người có thể nghèo, nhưng chí không được nghèo.','Cổ ngữ','志','Túi có thể rỗng, nhưng đầu thì phải đầy.',0],
+['少年易老学难成，一寸光阴不可轻。','Shàonián yì lǎo xué nán chéng, yí cùn guāngyīn bù kě qīng.','Tuổi trẻ dễ già mà học khó thành, một tấc thời gian chớ coi thường.','Tương truyền của Chu Hy','学','Mười phút lướt mạng có thể đổi thành mười từ mới.',3],
+['路漫漫其修远兮，吾将上下而求索。','Lù màn màn qí xiū yuǎn xī, wú jiāng shàng xià ér qiú suǒ.','Đường xa thăm thẳm, ta sẽ lên xuống mà tìm tòi.','Khuất Nguyên, Ly Tao','路','Đường dài không sao, miễn là ngày nào cũng bước.',0],
+['绳锯木断，水滴石穿。','Shéng jù mù duàn, shuǐ dī shí chuān.','Dây cưa mãi gỗ cũng đứt, nước nhỏ giọt mãi đá cũng mòn.','Cổ ngữ','滴','Mỗi ngày một chút, chữ Hán nào rồi cũng thuộc.',5],
+['不鸣则已，一鸣惊人。','Bù míng zé yǐ, yì míng jīng rén.','Không kêu thì thôi, đã kêu thì khiến người kinh ngạc.','Sử ký, Hoạt kê liệt truyện','鸣','Học lặng lẽ, đến ngày thi cho mọi người bất ngờ.',1],
+['读书破万卷，下笔如有神。','Dú shū pò wàn juàn, xià bǐ rú yǒu shén.','Đọc sách rách vạn quyển, cầm bút viết như có thần.','Đỗ Phủ','书','Đọc nhiều thì tự nhiên nói hay, viết giỏi.',3],
+['爸妈的白发，是我努力的理由。','Bà mā de bái fà, shì wǒ nǔlì de lǐyóu.','Tóc bạc của bố mẹ là lý do để mình cố gắng.','Vườn Chữ Hán','孝','Mỗi bài học là một lời hứa với bố mẹ.',2],
+['今天的汗水，是明天的底气。','Jīntiān de hànshuǐ, shì míngtiān de dǐqì.','Mồ hôi hôm nay là sự tự tin của ngày mai.','Vườn Chữ Hán','汗','Ai cũng mệt, người thắng là người vẫn học tiếp.',4]];
 /* tranh thủy mặc tự vẽ: 0 núi mặt trời, 1 cành mai, 2 trúc, 3 đình bên núi, 4 thuyền trên sông, 5 hạc bay */
 function inkScene(n){const g='<defs><linearGradient id="ik1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c3a36" stop-opacity=".85"/><stop offset="1" stop-color="#3c3a36" stop-opacity=".15"/></linearGradient><linearGradient id="ik2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d6a63" stop-opacity=".6"/><stop offset="1" stop-color="#6d6a63" stop-opacity=".05"/></linearGradient></defs>';
   const sun='<circle cx="150" cy="48" r="20" fill="#c8372d" opacity=".85"/>';
