@@ -1,0 +1,6 @@
+data/dict.tsv is adapted from CVDICT (https://github.com/ph0ngp/CVDICT) by Phong Phan,
+itself based on CC-CEDICT (https://www.mdbg.net/chinese/dictionary?page=cc-cedict).
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+Changes: entries merged by simplified form and pinyin, pinyin converted to tone marks,
+classifier lines removed, cross-references reformatted. This file is shared under the same license.
