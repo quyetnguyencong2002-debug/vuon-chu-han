@@ -163,7 +163,7 @@ let AC=null;const CH={},CHP={},BUF={};let SRC=null;let audioOK=null;
 function ctx(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 function chunkOf(text){const w=IDX[text];if(w)return w.au;const x=EXI[text];return x==null?null:x}
 let EXI={};const AUDIO_BASE=window.AUDIO_BASE||'';
-function loadChunk(c){if(c==null)return Promise.reject();if(CH[c])return Promise.resolve(CH[c]);if(!CHP[c])CHP[c]=fetch(AUDIO_BASE+'audio/a'+pad2(c)+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(CH[c]=j)).catch(e=>{delete CHP[c];throw e});return CHP[c]}
+function loadChunk(c){if(c==null)return Promise.reject();if(CH[c])return Promise.resolve(CH[c]);if(!CHP[c]){const f=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});const pth='audio/a'+pad2(c)+'.json';CHP[c]=f(AUDIO_BASE+pth).catch(e=>{if(AUDIO_BASE)return f(pth);throw e}).then(j=>(CH[c]=j)).catch(e=>{delete CHP[c];throw e})}return CHP[c]}
 function b64(u){const s=atob(u.split(',')[1]);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b.buffer}
 async function say(text,rate){if(!text)return;const a=ctx();
   try{if(!a)throw 0;let buf=BUF[text];if(!buf){const j=await loadChunk(chunkOf(text));const u=j[text];if(!u)throw 0;buf=await new Promise((res,rej)=>{const p=a.decodeAudioData(b64(u),res,rej);if(p&&p.then)p.then(res,rej)});BUF[text]=buf}
@@ -341,7 +341,7 @@ function showQ(q,it){const w=q.w;const c=card(q.hz);G.q=q;G.it=it;G.answered=fal
   const tag=it.fix?'Sửa sai':it.practice?'Ôn thêm':c&&c[0]===2&&c[2]<=Date.now()?'Tưới cây':c&&c[0]!==2?'Đang học':'';
   $('#game').innerHTML='<div class="gwrap">'+head()+'<div class="qlabel">'+(tag?'<b>'+tag+'</b> · ':'')+label+'</div><div class="prompt">'+prompt+'</div><div class="timer"><i id="tm"></i></div><div class="opts">'+q.opts.map((o,i)=>'<button class="opt '+cls+'" data-i="'+i+'"><span class="k">'+(i+1)+'</span>'+esc(o)+'</button>').join('')+'</div></div>';
   bindHead();document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
-  const go=()=>{G.t0=performance.now();const tm=$('#tm');if(tm){tm.style.transition='width 10s linear';requestAnimationFrame(()=>tm.style.width='0')}};
+  const go=()=>{if(!G||G.q!==q)return;G.t0=performance.now();const tm=$('#tm');if(tm){tm.style.transition='width 10s linear';requestAnimationFrame(()=>tm.style.width='0')}};
   if(q.type==='listen'){$('#rp').onclick=()=>say(w.hz);say(w.hz).then(go);G.t0=performance.now()}else go()}
 function answer(i){if(!G||G.answered)return;G.answered=true;const q=G.q,it=G.it,w=q.w;const pick=q.opts[i];const ok=pick===q.ans;
   const ms=performance.now()-G.t0;const slowF=q.type==='cloze'?1.8:1;
