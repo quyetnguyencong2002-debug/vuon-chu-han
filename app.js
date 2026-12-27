@@ -498,7 +498,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='1.6.0';
+const APP_VER='1.6.1';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -814,8 +814,44 @@ function endRf(){const n=R.list.length,pct=Math.round(R.ok/n*100);inc('rounds');
 function quitRf(){R=null;$('#game').classList.add('hide');document.body.style.overflow='';save();render()}
 addEventListener('keydown',e=>{if(!R||$('#game').classList.contains('hide'))return;if(e.target.tagName==='INPUT')return;if(e.key==='Enter'&&!e.repeat){const b=$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
+/* ---------- viết tay (dữ liệu nét: Make Me a Hanzi / hanzi-writer-data, Arphic Public License) ---------- */
+let HW=null,HWP=null;
+const HWA='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_',HWI={};[...HWA].forEach((c,i)=>HWI[c]=i);
+function loadHW(){if(HW)return Promise.resolve(HW);if(!HWP)HWP=fetch('data/hw.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{HW=t.split('\n').map(l=>{const ch=[...l][0],body=l.slice(ch.length),st=[];for(let i=0;i+10<=body.length;i+=10){const p=[];for(let k=0;k<5;k++)p.push([HWI[body[i+2*k]],HWI[body[i+2*k+1]]]);st.push(p)}return {ch,st}});return HW}).catch(e=>{HWP=null;throw e});return HWP}
+function hwResample(pts,n){if(pts.length<2)return Array(n).fill(pts[0]);const d=[0];for(let i=1;i<pts.length;i++)d.push(d[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const L=d[d.length-1]||1,out=[];let j=1;
+  for(let k=0;k<n;k++){const t=L*k/(n-1);while(j<d.length-1&&d[j]<t)j++;const a=pts[j-1],b=pts[j],sg=(d[j]-d[j-1])||1,u=Math.min(1,Math.max(0,(t-d[j-1])/sg));out.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u])}return out}
+function hwNorm(strokes){const all=strokes.flat();const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=Math.max(x1-x0,y1-y0,1),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  return strokes.map(s=>hwResample(s,5).map(([x,y])=>[((x-cx)/w+.5)*63,((y-cy)/w+.5)*63]))}
+function hwSD(a,b){let f=0,r=0;for(let k=0;k<5;k++){f+=Math.hypot(a[k][0]-b[k][0],a[k][1]-b[k][1]);r+=Math.hypot(a[k][0]-b[4-k][0],a[k][1]-b[4-k][1])}return Math.min(f,r+15)/5}
+function hwRecognize(strokes,top){if(!HW||!strokes.length)return [];const U=hwNorm(strokes),n=U.length,P=22,res=[];
+  for(const t of HW){const m=t.st.length;if(Math.abs(m-n)>Math.max(2,Math.round(n*.25)))continue;
+    const C=U.map(u=>t.st.map(v=>hwSD(u,v)));
+    const dp=Array.from({length:n+1},()=>new Float32Array(m+1));for(let i=1;i<=n;i++)dp[i][0]=i*P;for(let j=1;j<=m;j++)dp[0][j]=j*P;
+    for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)dp[i][j]=Math.min(dp[i-1][j-1]+C[i-1][j-1],dp[i-1][j]+P,dp[i][j-1]+P);
+    let g=0;const used=new Set();for(let i=0;i<n;i++){let b=1e9,bj=-1;for(let j=0;j<m;j++)if(!used.has(j)&&C[i][j]<b){b=C[i][j];bj=j}if(bj<0)g+=P;else{used.add(bj);g+=b}}g+=(m-used.size)*P;
+    res.push([t.ch,Math.min(dp[n][m],g*1.15+4)/Math.max(n,m)])}
+  res.sort((a,b)=>a[1]-b[1]);
+  const boost=res.slice(0,60).map(([c,s])=>[c,s-(IDX[c]?1.2:0)-(DIC&&DIC.length&&HZ[c]?0.5:0)]).sort((a,b)=>a[1]-b[1]);
+  return boost.slice(0,top||12).map(x=>x[0])}
+function hwPad(onPick){const wrap=document.createElement('div');wrap.className='hwpad';
+  wrap.innerHTML='<canvas width="600" height="600"></canvas><div class="hwbtn"><button class="btn ghost sm" data-h="undo">Lùi 1 nét</button><button class="btn ghost sm" data-h="clr">Xóa</button></div><div class="hwc small">Viết một chữ vào ô, càng đúng thứ tự nét càng dễ nhận ra.</div>';
+  const cv=wrap.querySelector('canvas'),g=cv.getContext('2d'),strokes=[];let cur=null;
+  const grid=()=>{g.clearRect(0,0,600,600);g.strokeStyle='rgba(120,120,120,.25)';g.lineWidth=2;g.setLineDash([10,10]);g.beginPath();g.moveTo(300,0);g.lineTo(300,600);g.moveTo(0,300);g.lineTo(600,300);g.moveTo(0,0);g.lineTo(600,600);g.moveTo(600,0);g.lineTo(0,600);g.stroke();g.setLineDash([]);
+    g.strokeStyle=getComputedStyle(document.body).color||'#222';g.lineWidth=16;g.lineCap='round';g.lineJoin='round';strokes.concat(cur?[cur]:[]).forEach(s=>{g.beginPath();s.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(s.length===1)g.lineTo(s[0][0]+.1,s[0][1]);g.stroke()})};
+  const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]};
+  const show=()=>{const c=wrap.querySelector('.hwc');if(!strokes.length){c.innerHTML='Viết một chữ vào ô, càng đúng thứ tự nét càng dễ nhận ra.';return}
+    if(!HW){c.textContent='Đang tải dữ liệu nét chữ…';loadHW().then(show).catch(()=>{c.textContent='Chưa tải được dữ liệu viết tay.'});return}
+    const r=hwRecognize(strokes,12);c.innerHTML=r.length?r.map(ch=>'<button class="hwch" data-c="'+esc(ch)+'">'+esc(ch)+'</button>').join(''):'Chưa nhận ra, viết tiếp nét sau nhé.';
+    c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{strokes.length=0;grid();show();onPick(b.dataset.c)})};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);cur=[pos(e)];grid()});
+  cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const p=pos(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>4){cur.push(p);grid()}});
+  const end=e=>{if(!cur)return;strokes.push(cur);cur=null;grid();show()};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.style.touchAction='none';
+  wrap.querySelector('[data-h="undo"]').onclick=()=>{strokes.pop();grid();show()};wrap.querySelector('[data-h="clr"]').onclick=()=>{strokes.length=0;grid();show()};
+  grid();loadHW().catch(()=>{});return wrap}
+
 /* ---------- từ điển (CVDICT, CC BY-SA 4.0) ---------- */
-let DIC=null,DICP=null,dicQ='',dicLim=40;
+let DIC=null,DICP=null,dicQ='',dicLim=40,dicHW=false;
 const deAcc=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 function loadDict(){if(DIC)return Promise.resolve(DIC);if(!DICP)DICP=fetch('data/dict.tsv').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{DIC=t.split('\n').map(l=>{const a=l.split('\t');return {s:a[0],t:a[1],p:a[2],v:a[3]||'',pk:plain(a[2]||''),vl:(a[3]||'').toLowerCase()}});const have=new Set(DIC.map(e=>e.s));W.forEach(w=>{if(!have.has(w.hz)){DIC.push({s:w.hz,t:'',p:w.py,v:w.vi,pk:plain(w.py),vl:String(w.vi).toLowerCase()});have.add(w.hz)}});return DIC}).catch(e=>{DICP=null;throw e});return DICP}
 function dicSearch(q){q=q.trim();if(!q)return [];const out=[],seen=new Set();const add=e=>{const k=e.s+'|'+e.p;if(!seen.has(k)){seen.add(k);out.push(e)}};
@@ -838,14 +874,15 @@ function dicRow(e){const w=IDX[e.s],c=w&&card(e.s);const hv=hvOf(e.s);const char
   '<div class="dv">'+esc(e.v).split(' | ').map(x=>'<div>'+x+'</div>').join('')+'</div>'+(w&&w.ex?'<div class="small dex">'+esc(w.ex)+' · '+esc(w.exv)+'</div>':'')+(act?'<div class="dact">'+act+'</div>':'')+'</div>'}
 function renderDic(){if(!DIC){$('#app').innerHTML=topBar()+'<div class="box"><p class="small">Đang tải từ điển (khoảng 4 MB, chỉ tải lần đầu)…</p></div>';loadDict().then(()=>{if(tab==='dic')renderDic()}).catch(()=>{$('#app').innerHTML=topBar()+'<div class="box"><p>Chưa tải được từ điển. Kiểm tra mạng rồi mở lại.</p></div>'});return}
   $('#app').innerHTML=topBar()+'<section class="hero"><h1>Từ điển</h1><p>Tra chữ Hán, pinyin (có dấu hoặc không) hoặc nghĩa tiếng Việt. Từ có trong game thì gieo được vào vườn ngay.</p></section>'+
-  '<input class="search" id="dq" placeholder="Ví dụ: 旅游, lvyou, du lịch" value="'+esc(dicQ)+'" autocomplete="off" lang="zh-CN">'+'<div id="dres2"></div>'+
-  '<p class="small" style="margin:14px 4px">Dữ liệu từ điển: <a href="https://github.com/ph0ngp/CVDICT" target="_blank" rel="noopener">CVDICT</a> của Phong Phan, dựa trên CC-CEDICT, giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Nghĩa được dịch bằng máy và có thể còn sai sót.</p>';
+  '<div class="dqrow"><input class="search" id="dq" placeholder="Ví dụ: 旅游, lvyou, du lịch" value="'+esc(dicQ)+'" autocomplete="off" lang="zh-CN"><button class="btn ghost sm" id="dhw">✍ Viết tay</button></div><div id="hwbox"></div>'+'<div id="dres2"></div>'+
+  '<p class="small" style="margin:14px 4px">Viết tay dùng dữ liệu nét chữ của Make Me a Hanzi (giấy phép Arphic Public License). Dữ liệu từ điển: <a href="https://github.com/ph0ngp/CVDICT" target="_blank" rel="noopener">CVDICT</a> của Phong Phan, dựa trên CC-CEDICT, giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Nghĩa được dịch bằng máy và có thể còn sai sót.</p>';
   const inp=$('#dq');const draw=()=>{const r=dicSearch(dicQ);const box=$('#dres2');
     box.innerHTML=!dicQ.trim()?'<p class="small" style="margin:10px 4px">Gõ để tra. Bấm vào từng chữ trong kết quả để tra riêng chữ đó.</p>':r.length?r.slice(0,dicLim).map(dicRow).join('')+(r.length>dicLim?'<button class="btn ghost" id="dmore" style="width:100%;margin-top:8px">Xem thêm</button>':''):'<p class="small" style="margin:10px 4px">Không tìm thấy. Thử gõ ngắn hơn hoặc gõ chữ Hán.</p>';
     bindSay(box);box.querySelectorAll('[data-dq]').forEach(s=>s.onclick=()=>{dicQ=s.dataset.dq;dicLim=40;inp.value=dicQ;draw();scrollTo(0,0)});
     box.querySelectorAll('[data-sow]').forEach(b=>b.onclick=()=>{const hz=b.dataset.sow;if(!card(hz)){S.cards[hz]=[1,0,Date.now(),0,2.5,0,0,dayKey()];dirty(hz);inc('newc');sfx('seed');save();toast('Đã gieo '+hz+' vào vườn')}draw()});
     const m=$('#dmore');if(m)m.onclick=()=>{dicLim+=40;draw()}};
-  inp.oninput=()=>{dicQ=inp.value;dicLim=40;clearTimeout(inp._t);inp._t=setTimeout(draw,200)};draw();if(!dicQ)setTimeout(()=>inp.focus(),50)}
+  inp.oninput=()=>{dicQ=inp.value;dicLim=40;clearTimeout(inp._t);inp._t=setTimeout(draw,200)};draw();
+  const hb=$('#hwbox');const openHW=()=>{if(hb.firstChild){hb.innerHTML='';dicHW=false;return}dicHW=true;hb.appendChild(hwPad(ch=>{dicQ=(CJK.test(dicQ)?dicQ:'')+ch;dicLim=40;inp.value=dicQ;draw()}))};$('#dhw').onclick=openHW;if(dicHW)openHW();else if(!dicQ)setTimeout(()=>inp.focus(),50)}
 
 /* keyboard */
 addEventListener('keydown',e=>{if(!G||$('#game').classList.contains('hide'))return;if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
