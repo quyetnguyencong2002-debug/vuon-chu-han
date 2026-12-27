@@ -17,8 +17,9 @@ let KEY='vuonchu.v1';
 /* ---------- data ---------- */
 let W=[],IDX={},HZ={},EV=[],BYLV={};
 const LVNAMES={1:'HSK 1',2:'HSK 2',3:'HSK 3',4:'HSK 4',5:'HSK 5',6:'Chuyên ngành'};
+const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;
 async function getJSON(url,label){
-  const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);
+  const r=await fetch(vq(url));if(!r.ok)throw new Error(url+' '+r.status);
   if(!r.body||!label)return r.json();
   const rd=r.body.getReader();let n=0,parts=[];
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;const m=$('#ldmsg');if(m)m.textContent=label+' '+Math.round(n/1024)+' KB'}
@@ -195,7 +196,8 @@ function hvOf(hz){return [...hz].map(ch=>HZ[ch]?HZ[ch][0]:'').filter(Boolean).jo
 let tab='home',plotLv=1,colLv=1,colQ='',colStage=-1,colLimit=120;
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function setTab(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||((t==='doc'||t==='exam'||t==='gram')&&b.dataset.tab==='lis')||(t==='col'&&b.dataset.tab==='prof')));render();scrollTo(0,0)}
-function render(){if(!authKnown)return;if(FBCFG&&AUTH&&!USER&&!isGuest())return renderLogin();if(USER&&!syncReady)return renderLoading('Đang tải vườn…');if(!S.set.onb)return renderOnb();$('#nav').classList.remove('hide');if(tab==='home')renderHome();else if(tab==='les')renderLes();else if(tab==='lis')renderLis();else if(tab==='rf')renderRf();else if(tab==='dic')renderDic();else if(tab==='doc')renderDoc();else if(tab==='exam')renderExam();else if(tab==='gram')renderGram();else if(tab==='col')renderCol();else if(tab==='prof')renderProf();else renderSet()}
+function render(){try{render0()}catch(e){try{console.error(e)}catch(_){}$('#nav').classList.remove('hide');$('#app').innerHTML='<div class="box" style="margin-top:40px"><h2>Có lỗi khi mở trang</h2><p class="small">'+esc(String(e&&e.message||e))+'</p><button class="btn" onclick="location.reload()">Tải lại</button></div>'}}
+function render0(){if(!authKnown)return;if(FBCFG&&AUTH&&!USER&&!isGuest())return renderLogin();if(USER&&!syncReady)return renderLoading('Đang tải vườn…');if(!S.set.onb)return renderOnb();$('#nav').classList.remove('hide');if(tab==='home')renderHome();else if(tab==='les')renderLes();else if(tab==='lis')renderLis();else if(tab==='rf')renderRf();else if(tab==='dic')renderDic();else if(tab==='doc')renderDoc();else if(tab==='exam')renderExam();else if(tab==='gram')renderGram();else if(tab==='col')renderCol();else if(tab==='prof')renderProf();else renderSet()}
 const LOUPE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const GEAR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g){e.preventDefault();setTab(g.dataset.go)}});
@@ -506,7 +508,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.0.0';
+const APP_VER='2.0.1';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -562,7 +564,7 @@ function footHTML(){return '<footer class="foot">Copyright © 2026 QuyetNguyen (
 
 /* ---------- luyện nghe: chép đoạn + hỏi đáp (Part 2) + hội thoại (Part 3) ---------- */
 let LIS=null,LISP=null,PBY={},PAT={},lisLv=0,L2=null,L3=null;
-function loadListen(){if(LIS)return Promise.resolve(LIS);if(!LISP)LISP=fetch('data/listen.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{LIS=j;buildListen();return j}).catch(e=>{LISP=null;throw e});return LISP}
+function loadListen(){if(LIS)return Promise.resolve(LIS);if(!LISP)LISP=fetch(vq('data/listen.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{LIS=j;buildListen();return j}).catch(e=>{LISP=null;throw e});return LISP}
 function buildListen(){PBY={};PAT={};
   const reg=(t,c)=>{if(t&&!IDX[t]&&EXI[t]==null)EXI[t]=c};
   for(const p of LIS.p){const L={key:'p-'+p.id,lv:p.lv,sup:true,psg:p,t:'Kiểm tra nghe: '+p.t,at:p.at,ws:[],ss:p.s.map(s=>({hz:'',ex:s[0],exp:s[1],exv:s[2],au:p.au}))};
@@ -762,7 +764,7 @@ function rfAlts(zh){const out=[];const add=s=>{if(s&&s!==zh&&!out.includes(s))ou
   if(/^不要/.test(zh))add(zh.replace(/^不要/,'别'));
   if(/很喜欢/.test(zh))add(zh.replace('很喜欢','特别喜欢'));
   return out.slice(0,2)}
-function loadReflex(){if(RF)return Promise.resolve(RF);if(!RFP)RFP=fetch('data/reflex.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{RF=j.r.map(r=>{const o={};j.cols.forEach((k,i)=>o[k]=r[i]);return o});RFBY={};RF.forEach(x=>RFBY[x.id]=x);return RF}).catch(e=>{RFP=null;throw e});return RFP}
+function loadReflex(){if(RF)return Promise.resolve(RF);if(!RFP)RFP=fetch(vq('data/reflex.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{RF=j.r.map(r=>{const o={};j.cols.forEach((k,i)=>o[k]=r[i]);return o});RFBY={};RF.forEach(x=>RFBY[x.id]=x);return RF}).catch(e=>{RFP=null;throw e});return RFP}
 const rfSt=()=>S.rf||(S.rf={});
 function rfPool(lv){const items=RF.filter(x=>x.lv===lv);const now=Date.now();const st=rfSt();
   const idxOf=k=>LESSONS.findIndex(L=>L.key===k);let maxI=-1;LESSONS.forEach((L,i)=>{if(L.lv===lv&&L.ws.some(w=>card(w.hz)))maxI=Math.max(maxI,i)});
@@ -825,7 +827,7 @@ addEventListener('keydown',e=>{if(!R||$('#game').classList.contains('hide'))retu
 /* ---------- viết tay (dữ liệu nét: Make Me a Hanzi / hanzi-writer-data, Arphic Public License) ---------- */
 let HW=null,HWP=null;
 const HWA='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_',HWI={};[...HWA].forEach((c,i)=>HWI[c]=i);
-function loadHW(){if(HW)return Promise.resolve(HW);if(!HWP)HWP=fetch('data/hw.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{HW=t.split('\n').map(l=>{const ch=[...l][0],body=l.slice(ch.length),st=[];for(let i=0;i+10<=body.length;i+=10){const p=[];for(let k=0;k<5;k++)p.push([HWI[body[i+2*k]],HWI[body[i+2*k+1]]]);st.push(p)}return {ch,st}});return HW}).catch(e=>{HWP=null;throw e});return HWP}
+function loadHW(){if(HW)return Promise.resolve(HW);if(!HWP)HWP=fetch(vq('data/hw.txt')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{HW=t.split('\n').map(l=>{const ch=[...l][0],body=l.slice(ch.length),st=[];for(let i=0;i+10<=body.length;i+=10){const p=[];for(let k=0;k<5;k++)p.push([HWI[body[i+2*k]],HWI[body[i+2*k+1]]]);st.push(p)}return {ch,st}});return HW}).catch(e=>{HWP=null;throw e});return HWP}
 function hwResample(pts,n){if(pts.length<2)return Array(n).fill(pts[0]);const d=[0];for(let i=1;i<pts.length;i++)d.push(d[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const L=d[d.length-1]||1,out=[];let j=1;
   for(let k=0;k<n;k++){const t=L*k/(n-1);while(j<d.length-1&&d[j]<t)j++;const a=pts[j-1],b=pts[j],sg=(d[j]-d[j-1])||1,u=Math.min(1,Math.max(0,(t-d[j-1])/sg));out.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u])}return out}
 function hwNorm(strokes){const all=strokes.flat();const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=Math.max(x1-x0,y1-y0,1),cx=(x0+x1)/2,cy=(y0+y1)/2;
@@ -866,7 +868,7 @@ const RDTIP={so:'Gạch chân mọi con số và mốc giờ trong đoạn, ghi 
  y:'Chú ý câu đầu, câu cuối và các từ nối như 因为, 所以, 但是, 可是, 其实. Ý chính và lý do thường nằm ngay sau chúng.',
  sl:'So từng đáp án với đoạn văn và loại đáp án trái với đoạn. Câu hỏi có 不, 没 thì chọn điều KHÔNG được nói tới.',
  tu:'Đoán nghĩa từ ngữ cảnh: đọc câu trước và câu sau, xem từ đó đứng ở vị trí nào và nói về cái gì.'};RDTIP.tg=RDTIP.so;
-function loadRead(){if(RD)return Promise.resolve(RD);if(!RDP)RDP=fetch('data/reading.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(RD=j.r)).catch(e=>{RDP=null;throw e});return RDP}
+function loadRead(){if(RD)return Promise.resolve(RD);if(!RDP)RDP=fetch(vq('data/reading.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(RD=j.r)).catch(e=>{RDP=null;throw e});return RDP}
 function segBar(on){return '<div class="seg"><button data-seg="lis" class="'+(on==='lis'?'on':'')+'">Nghe</button><button data-seg="doc" class="'+(on==='doc'?'on':'')+'">Đọc hiểu</button><button data-seg="gram" class="'+(on==='gram'?'on':'')+'">Ngữ pháp</button><button data-seg="exam" class="'+(on==='exam'?'on':'')+'">Luyện đề</button></div>'}
 function bindSeg(){document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>setTab(b.dataset.seg))}
 function renderDoc(){if(!docLv)docLv=Math.min(6,plotLv||1);
@@ -905,7 +907,7 @@ function quitRead(){RX=null;$('#game').classList.add('hide');document.body.style
 
 /* ---------- ngữ pháp theo bài ---------- */
 let GR=null,GRP=null,grLv=0,GX=null;
-function loadGram(){if(GR)return Promise.resolve(GR);if(!GRP)GRP=fetch('data/grammar.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(GR=j.g)).catch(e=>{GRP=null;throw e});return GRP}
+function loadGram(){if(GR)return Promise.resolve(GR);if(!GRP)GRP=fetch(vq('data/grammar.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(GR=j.g)).catch(e=>{GRP=null;throw e});return GRP}
 function grN(){return Object.keys(S.les||{}).filter(k=>k.startsWith('g-')).length}
 function grCurLesson(lv){const ls=LESSONS.filter(L=>L.lv===lv&&!L.sup);for(const L of ls){if(L.ws.filter(w=>card(w.hz)).length/Math.max(1,L.ws.length)<.9)return L.no}return ls.length+1}
 function grNext(lv){if(!GR)return null;const sc=p=>(S.les||{})['g-'+p.id];const av=GR.filter(p=>p.lv<lv||(p.lv===lv&&p.lno<=grCurLesson(lv)));
@@ -1235,7 +1237,7 @@ function quitExam(){clearInterval(EXT);if(EX){EX.tok=(EX.tok||0)+1}if(SRC)try{SR
 /* ---------- từ điển (CVDICT, CC BY-SA 4.0) ---------- */
 let DIC=null,DICP=null,dicQ='',dicLim=40,dicHW=false;
 const deAcc=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
-function loadDict(){if(DIC)return Promise.resolve(DIC);if(!DICP)DICP=fetch('data/dict.tsv').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{DIC=t.split('\n').map(l=>{const a=l.split('\t');return {s:a[0],t:a[1],p:a[2],v:a[3]||'',pk:plain(a[2]||''),vl:(a[3]||'').toLowerCase()}});const have=new Set(DIC.map(e=>e.s));W.forEach(w=>{if(!have.has(w.hz)){DIC.push({s:w.hz,t:'',p:w.py,v:w.vi,pk:plain(w.py),vl:String(w.vi).toLowerCase()});have.add(w.hz)}});return DIC}).catch(e=>{DICP=null;throw e});return DICP}
+function loadDict(){if(DIC)return Promise.resolve(DIC);if(!DICP)DICP=fetch(vq('data/dict.tsv')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{DIC=t.split('\n').map(l=>{const a=l.split('\t');return {s:a[0],t:a[1],p:a[2],v:a[3]||'',pk:plain(a[2]||''),vl:(a[3]||'').toLowerCase()}});const have=new Set(DIC.map(e=>e.s));W.forEach(w=>{if(!have.has(w.hz)){DIC.push({s:w.hz,t:'',p:w.py,v:w.vi,pk:plain(w.py),vl:String(w.vi).toLowerCase()});have.add(w.hz)}});return DIC}).catch(e=>{DICP=null;throw e});return DICP}
 function dicSearch(q){q=q.trim();if(!q)return [];const out=[],seen=new Set();const add=e=>{const k=e.s+'|'+e.p;if(!seen.has(k)){seen.add(k);out.push(e)}};
   const boost=a=>a.sort((x,y)=>(IDX[y.s]?1:0)-(IDX[x.s]?1:0)||x.s.length-y.s.length);
   if(CJK.test(q)){const h=normHz(q);boost(DIC.filter(e=>e.s===h||e.t.split(',').includes(h))).forEach(add);
@@ -1334,6 +1336,8 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&
 
 /* ---------- boot ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function checkUpd(){if(/[?&]test/.test(location.search))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===APP_VER||document.querySelector('.updbar'))return;const d=document.createElement('div');d.className='updbar';d.innerHTML='<span>Đã có bản mới '+esc(j.v)+'</span><button>Cập nhật ngay</button>';d.querySelector('button').onclick=()=>{try{save()}catch(e){}location.reload()};document.body.appendChild(d)}).catch(()=>{})}
+setTimeout(checkUpd,8000);setInterval(checkUpd,600000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});
 async function boot(){
   try{const [wd,hz]=await Promise.all([getJSON('data/words.json','Đang tải từ vựng…'),getJSON('data/hanzi.json')]);
     const cols=wd.cols;W=wd.w.map(r=>{const o={};cols.forEach((k,i)=>o[k]=r[i]);return o});HZ=hz;EV=wd.ev;
