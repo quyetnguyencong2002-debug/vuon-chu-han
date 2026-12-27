@@ -195,12 +195,13 @@ function hvOf(hz){return [...hz].map(ch=>HZ[ch]?HZ[ch][0]:'').filter(Boolean).jo
 let tab='home',plotLv=1,colLv=1,colQ='',colStage=-1,colLimit=120;
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function setTab(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();scrollTo(0,0)}
-function render(){if(!authKnown)return;if(FBCFG&&AUTH&&!USER&&!isGuest())return renderLogin();if(USER&&!syncReady)return renderLoading('Đang tải vườn…');if(!S.set.onb)return renderOnb();$('#nav').classList.remove('hide');if(tab==='home')renderHome();else if(tab==='les')renderLes();else if(tab==='lis')renderLis();else if(tab==='rf')renderRf();else if(tab==='col')renderCol();else renderSet()}
+function render(){if(!authKnown)return;if(FBCFG&&AUTH&&!USER&&!isGuest())return renderLogin();if(USER&&!syncReady)return renderLoading('Đang tải vườn…');if(!S.set.onb)return renderOnb();$('#nav').classList.remove('hide');if(tab==='home')renderHome();else if(tab==='les')renderLes();else if(tab==='lis')renderLis();else if(tab==='rf')renderRf();else if(tab==='dic')renderDic();else if(tab==='col')renderCol();else renderSet()}
+const LOUPE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const GEAR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g){e.preventDefault();setTab(g.dataset.go)}});
 function topBar(){const li=lvlInfo(S.xp);const sn=streakAlive();
   return '<div class="top"><div class="lvl"><div class="badge">'+li.l+'</div><div style="flex:1"><b>'+esc(li.title)+'</b><span class="small">'+li.cur+' / '+li.need+' XP</span><div class="xpbar"><i style="width:'+(li.cur/li.need*100)+'%"></i></div></div></div>'+
-  '<div class="pill" title="Chuỗi ngày">'+FLAME+sn+'</div><div class="pill" title="Khiên giữ chuỗi">'+SHIELD+(S.streak.sh||0)+'</div><button class="pill gear" data-go="set" title="Cài đặt" aria-label="Cài đặt">'+GEAR+'</button></div>'}
+  '<div class="pill" title="Chuỗi ngày">'+FLAME+sn+'</div><div class="pill" title="Khiên giữ chuỗi">'+SHIELD+(S.streak.sh||0)+'</div><button class="pill gear" data-go="dic" title="Từ điển" aria-label="Từ điển">'+LOUPE+'</button><button class="pill gear" data-go="set" title="Cài đặt" aria-label="Cài đặt">'+GEAR+'</button></div>'}
 function renderOnb(){$('#nav').classList.add('hide');
   $('#app').innerHTML='<div class="end" style="text-align:left"><div class="hero"><h1>Vườn Chữ Hán</h1><p>Mỗi từ là một cây. Trả lời đúng thì cây lớn lên, tới hạn ôn thì cây khát nước. Tưới đều mỗi ngày là từ nằm lại trong đầu.</p>'+plotDemo()+'</div>'+
   '<h2 style="font-size:24px;margin:6px 0 0">Bạn bắt đầu từ đâu?</h2><p class="small">Các cấp đã học sẽ được trồng sẵn dạng cây non, rồi quay lại ôn rải rác trong 3 tuần tới. Từ nào bạn sai sẽ được học lại.</p><div class="onb">'+
@@ -497,7 +498,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='1.5.0';
+const APP_VER='1.6.0';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -812,6 +813,39 @@ function endRf(){const n=R.list.length,pct=Math.round(R.ok/n*100);inc('rounds');
   bindSay($('#game'));const lv=R.lv;$('#ag').onclick=()=>startRf(lv);$('#bk').onclick=()=>{quitRf();setTab('rf')}}
 function quitRf(){R=null;$('#game').classList.add('hide');document.body.style.overflow='';save();render()}
 addEventListener('keydown',e=>{if(!R||$('#game').classList.contains('hide'))return;if(e.target.tagName==='INPUT')return;if(e.key==='Enter'&&!e.repeat){const b=$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
+
+/* ---------- từ điển (CVDICT, CC BY-SA 4.0) ---------- */
+let DIC=null,DICP=null,dicQ='',dicLim=40;
+const deAcc=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+function loadDict(){if(DIC)return Promise.resolve(DIC);if(!DICP)DICP=fetch('data/dict.tsv').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{DIC=t.split('\n').map(l=>{const a=l.split('\t');return {s:a[0],t:a[1],p:a[2],v:a[3]||'',pk:plain(a[2]||''),vl:(a[3]||'').toLowerCase()}});const have=new Set(DIC.map(e=>e.s));W.forEach(w=>{if(!have.has(w.hz)){DIC.push({s:w.hz,t:'',p:w.py,v:w.vi,pk:plain(w.py),vl:String(w.vi).toLowerCase()});have.add(w.hz)}});return DIC}).catch(e=>{DICP=null;throw e});return DICP}
+function dicSearch(q){q=q.trim();if(!q)return [];const out=[],seen=new Set();const add=e=>{const k=e.s+'|'+e.p;if(!seen.has(k)){seen.add(k);out.push(e)}};
+  const boost=a=>a.sort((x,y)=>(IDX[y.s]?1:0)-(IDX[x.s]?1:0)||x.s.length-y.s.length);
+  if(CJK.test(q)){const h=normHz(q);boost(DIC.filter(e=>e.s===h||e.t.split(',').includes(h))).forEach(add);
+    if(out.length<dicLim)boost(DIC.filter(e=>e.s.startsWith(h)&&e.s!==h).slice(0,400)).forEach(add);
+    if(out.length<dicLim&&h.length<=4)boost(DIC.filter(e=>e.s.includes(h)&&!e.s.startsWith(h)).slice(0,300)).forEach(add);
+    if(out.length===0&&h.length>1)[...h].forEach(ch=>DIC.filter(e=>e.s===ch).forEach(add))}
+  else{const ql=q.toLowerCase(),qp=plain(q);const isPy=!/[ăâđêôơưạảãẹẻẽịỉĩọỏõụủũỳỵỷỹýấầẩẫậắằẳẵặếềểễệốồổỗộớờởỡợứừửữự]/i.test(q)&&/^[a-zü\s0-9āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ']+$/i.test(q);
+    if(isPy&&qp){boost(DIC.filter(e=>e.pk===qp)).forEach(add);if(out.length<dicLim)boost(DIC.filter(e=>e.pk.startsWith(qp)&&e.pk!==qp).slice(0,400)).forEach(add)}
+    const segHit=e=>e.vl.split(/[;|]/).some(x=>x.trim()===ql);const wre=new RegExp('(^|[\\s;,(|])'+ql.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[\\s;,)|])');
+    if(out.length<dicLim){const a=DIC.filter(e=>e.vl.includes(ql));const ex=a.filter(segHit),wd=a.filter(e=>!segHit(e)&&wre.test(e.vl)),rest=a.filter(e=>!segHit(e)&&!wre.test(e.vl));
+      boost(ex).forEach(add);boost(wd).slice(0,200).forEach(add);boost(rest).slice(0,100).forEach(add)}
+    if(out.length===0){const qa=deAcc(q);DIC.filter(e=>deAcc(e.v).includes(qa)).slice(0,dicLim).forEach(add)}}
+  return out}
+function dicRow(e){const w=IDX[e.s],c=w&&card(e.s);const hv=hvOf(e.s);const chars=[...e.s].filter(ch=>CJK.test(ch));
+  const tag=w?'<span class="dtag">'+esc(LVNAMES[w.lv])+'</span>':'';
+  const act=w?(c?'<span class="small">'+plant(stage(c)).replace('<svg','<svg width="18" height="18" style="vertical-align:-4px"')+' '+STN[stage(c)]+'</span>':'<button class="btn sm" data-sow="'+esc(e.s)+'">Gieo vào vườn</button>'):'';
+  return '<div class="drow"><div class="dh"><button class="spk sm" data-say="'+esc(e.s)+'" aria-label="Nghe">'+SPK+'</button><div><div class="dz">'+chars.map(ch=>'<span data-dq="'+esc(ch)+'">'+esc(ch)+'</span>').join('')+(e.t?' <small class="dtr">'+esc(e.t)+'</small>':'')+' '+tag+'</div><div class="py">'+esc(e.p)+(hv?' · <span class="hv">'+esc(hv)+'</span>':'')+'</div></div></div>'+
+  '<div class="dv">'+esc(e.v).split(' | ').map(x=>'<div>'+x+'</div>').join('')+'</div>'+(w&&w.ex?'<div class="small dex">'+esc(w.ex)+' · '+esc(w.exv)+'</div>':'')+(act?'<div class="dact">'+act+'</div>':'')+'</div>'}
+function renderDic(){if(!DIC){$('#app').innerHTML=topBar()+'<div class="box"><p class="small">Đang tải từ điển (khoảng 4 MB, chỉ tải lần đầu)…</p></div>';loadDict().then(()=>{if(tab==='dic')renderDic()}).catch(()=>{$('#app').innerHTML=topBar()+'<div class="box"><p>Chưa tải được từ điển. Kiểm tra mạng rồi mở lại.</p></div>'});return}
+  $('#app').innerHTML=topBar()+'<section class="hero"><h1>Từ điển</h1><p>Tra chữ Hán, pinyin (có dấu hoặc không) hoặc nghĩa tiếng Việt. Từ có trong game thì gieo được vào vườn ngay.</p></section>'+
+  '<input class="search" id="dq" placeholder="Ví dụ: 旅游, lvyou, du lịch" value="'+esc(dicQ)+'" autocomplete="off" lang="zh-CN">'+'<div id="dres2"></div>'+
+  '<p class="small" style="margin:14px 4px">Dữ liệu từ điển: <a href="https://github.com/ph0ngp/CVDICT" target="_blank" rel="noopener">CVDICT</a> của Phong Phan, dựa trên CC-CEDICT, giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Nghĩa được dịch bằng máy và có thể còn sai sót.</p>';
+  const inp=$('#dq');const draw=()=>{const r=dicSearch(dicQ);const box=$('#dres2');
+    box.innerHTML=!dicQ.trim()?'<p class="small" style="margin:10px 4px">Gõ để tra. Bấm vào từng chữ trong kết quả để tra riêng chữ đó.</p>':r.length?r.slice(0,dicLim).map(dicRow).join('')+(r.length>dicLim?'<button class="btn ghost" id="dmore" style="width:100%;margin-top:8px">Xem thêm</button>':''):'<p class="small" style="margin:10px 4px">Không tìm thấy. Thử gõ ngắn hơn hoặc gõ chữ Hán.</p>';
+    bindSay(box);box.querySelectorAll('[data-dq]').forEach(s=>s.onclick=()=>{dicQ=s.dataset.dq;dicLim=40;inp.value=dicQ;draw();scrollTo(0,0)});
+    box.querySelectorAll('[data-sow]').forEach(b=>b.onclick=()=>{const hz=b.dataset.sow;if(!card(hz)){S.cards[hz]=[1,0,Date.now(),0,2.5,0,0,dayKey()];dirty(hz);inc('newc');sfx('seed');save();toast('Đã gieo '+hz+' vào vườn')}draw()});
+    const m=$('#dmore');if(m)m.onclick=()=>{dicLim+=40;draw()}};
+  inp.oninput=()=>{dicQ=inp.value;dicLim=40;clearTimeout(inp._t);inp._t=setTimeout(draw,200)};draw();if(!dicQ)setTimeout(()=>inp.focus(),50)}
 
 /* keyboard */
 addEventListener('keydown',e=>{if(!G||$('#game').classList.contains('hide'))return;if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
