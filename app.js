@@ -506,7 +506,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='1.9.1';
+const APP_VER='1.9.2';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -904,14 +904,15 @@ function submitRead(){const {r,pick}=RX;if(RX.done)return;RX.done=true;let ok=0,
 function quitRead(){RX=null;$('#game').classList.add('hide');document.body.style.overflow='';save();if(tab==='doc')renderDoc();else render()}
 
 /* ---------- lời khen khi đúng liên tiếp ---------- */
-const CHEER=[[1,['Chính xác!','Đúng rồi!','Chuẩn luôn!','Giỏi lắm!']],[2,['Tuyệt quá!','Hai câu liền, quá đỉnh!','Đang lên phong độ!']],
- [3,['Ba câu liền! Bạn đang vào guồng rồi','Bạn đang trở thành người làm vườn chăm chỉ!','Ba câu liền, không gì cản nổi bạn!']],
- [4,['Bốn câu liền, chữ Hán đang dần thuộc về bạn!','Bạn đang trở thành mầm non chữ Hán!']],
- [5,['Combo 5! Bạn đang trở thành cao thủ nhỏ','Combo 5! Cả vườn đang reo hò cho bạn']],
- [6,['Combo {n}! Đầu óc bạn đang rất tỉnh táo','Combo {n}! Bạn đang trở thành học bá','Combo {n}! Ai cản được bạn nữa đây']],
- [10,['Combo {n}! Bạn đang trở thành cao thủ chữ Hán','Combo {n}! Thầy giáo cũng phải nể bạn']],
- [15,['Combo {n}! Bậc thầy chữ Hán đây rồi','Combo {n}! Bạn đang cháy hết mình']],
- [20,['Combo {n}! Huyền thoại Vườn Chữ Hán','Combo {n}! Kỷ lục mới đang chờ bạn']]];
+const CHEER=[[1,['Chuẩn không cần chỉnh!','Đúng rồi nha bạn iu!','Ủa alo, đúng luôn kìa!','Xịn xò quá trời!','Ét ô ét, sao giỏi dữ vậy!']],
+ [2,['Hai câu liền, mlem mlem kiến thức!','Đỉnh nóc, kịch trần, bay phấp phới!','Ê ê, đang lên tay rồi đó nha!']],
+ [3,['Ba phát ăn ba, xin vía với!','Ba câu liền, đúng là trùm cuối!','Ba câu liền, não bạn chạy bằng pin full à?']],
+ [4,['Bốn câu liền, bạn đang thành con nhà người ta đó nha!','Đỉnh của chóp, không cãi được!','Bốn câu liền, chữ Hán tự tìm đến bạn luôn rồi!']],
+ [5,['Combo 5! Bạn đang thành trùm chữ Hán khu phố','Combo 5! Cả vườn đang quẩy tưng bừng vì bạn','Combo 5! Chạy đâu cho thoát, giỏi quá trời']],
+ [6,['Combo {n}! Ai cho bạn giỏi dữ vậy, xin vía!','Combo {n}! Bạn đang flex kiến thức đấy à?','Combo {n}! Đúng như ăn cơm bữa luôn','Combo {n}! Thầy giáo tiếng Trung mà thấy chắc cảm động rơi nước mắt']],
+ [10,['Combo {n}! Bạn đang thành idol chữ Hán rồi','Combo {n}! Pinyin nhìn thấy bạn còn phải cúi chào','Combo {n}! Gọi bạn là thần đồng được chưa?']],
+ [15,['Combo {n}! Trùm cuối xuất hiện, cả server run sợ','Combo {n}! Ủa bạn là người hay từ điển biết đi?','Combo {n}! Nóng quá, ai bật quạt giùm cái']],
+ [20,['Combo {n}! Huyền thoại sống của Vườn Chữ Hán','Combo {n}! Khổng Tử mà gặp chắc xin chữ ký','Combo {n}! Tới công chuyện luôn, không ai cản nổi']]];
 function cheer(n,extra){if(!n)return;let t=CHEER[0][1];for(const [k,a] of CHEER)if(n>=k)t=a;const msg=t[Math.floor(Math.random()*t.length)].replace('{n}',n);
   const ic=n>=20?'👑':n>=10?'🏆':n>=5?'🔥':n>=3?'⭐':'🌱';document.querySelectorAll('.cheer').forEach(e=>e.remove());
   const d=document.createElement('div');d.className='cheer'+(n>=5?' big':'');d.innerHTML='<span class="ci">'+ic+'</span><span>'+esc(msg)+(extra?'<small>'+esc(extra)+'</small>':'')+'</span>';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),1300);setTimeout(()=>d.remove(),1700)}
