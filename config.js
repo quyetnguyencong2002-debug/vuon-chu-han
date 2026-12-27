@@ -7,3 +7,5 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "1014234964647",
   appId: "1:1014234964647:web:ed8c9353dbf73aaa1bb182"
 };
+/* Giọng đọc (khoảng 90 MB) luôn tải từ GitHub Pages để không dùng hết hạn mức băng thông miễn phí của Firebase Hosting. */
+window.AUDIO_BASE = /github\.io$/.test(location.hostname) || /^(localhost|127\.)/.test(location.hostname) ? '' : 'https://quyetnguyencong2002-debug.github.io/vuon-chu-han/';

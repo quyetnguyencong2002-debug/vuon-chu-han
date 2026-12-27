@@ -198,6 +198,35 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid var(--li
 .loading{text-align:center;padding:80px 20px}
 .loading .hz{font-size:64px;color:var(--leaf)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.extra{flex-wrap:wrap}
+.lrow .lno{min-width:2.2em;height:2.2em;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--leaf);flex:none}
+.lrow .score{font-size:16px;color:var(--mut)}.lrow .score.hi{color:var(--leaf)}
+.lwords{display:flex;flex-wrap:wrap;gap:6px;max-height:34vh;overflow:auto;margin:6px 0 12px}
+.lwords button{border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--card);text-align:left;font-size:14px;line-height:1.25}
+.lwords b{font-family:var(--hz);font-size:18px}.lwords small{display:block;color:var(--mut);font-size:12px}
+.dict .prompt{padding-top:8px}
+.dbtns{display:flex;gap:8px;justify-content:center;margin:12px 0 6px}
+.dbtns button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;min-height:38px}
+.dbtns button:disabled{opacity:.5}
+.dbox{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:6px}
+.dbox i{width:18px;height:18px;border:2px solid var(--line);border-radius:4px}
+.dhint{margin-top:8px;font-size:15px;color:var(--mut);min-height:1.2em}.dhint .py{color:var(--ink);font-weight:600}
+.dinwrap{display:flex;gap:8px;margin-top:10px}
+.din{flex:1;min-width:0;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-size:22px;font-family:var(--hz);color:var(--ink)}
+.din:focus{outline:none;border-color:var(--leaf)}
+.dinwrap .btn{flex:none;padding:0 18px}
+.dkeys{text-align:center;margin-top:8px}
+.dfb{margin-top:14px;border-radius:16px;padding:12px 14px;border:2px solid var(--line);background:var(--card)}
+.dfb.good{border-color:var(--ok)}.dfb.bad{border-color:var(--bad)}.dfb.mid{border-color:var(--sun)}
+.dfb h3{margin:0 0 6px;font-size:17px}.dfb.good h3{color:var(--ok)}.dfb.bad h3{color:var(--bad)}.dfb.mid h3{color:var(--sun)}
+.diff.zh{font-family:var(--hz);font-size:24px;line-height:1.5}
+.diff .m{color:var(--ok)}.diff .x{color:var(--bad);text-decoration:underline wavy;text-underline-offset:4px}
+.diff.you{font-size:15px;color:var(--mut);margin-top:2px}.diff.you .x{color:var(--bad)}
+.dfb .py{font-weight:600;margin-top:4px}.dfb .v{font-size:14px;color:var(--mut);margin-top:2px}
+.dmiss{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.dmiss .zh{font-family:var(--hz);font-size:19px}.dmiss .you{color:var(--bad)}
+@media (max-width:420px){.dinwrap{flex-direction:column}.dinwrap .btn{min-height:52px}}
 </style>
 </head>
 <body>
@@ -205,6 +234,7 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid var(--li
 <div id="game" class="hide"></div>
 <nav id="nav" class="hide">
  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21V11"/><path d="M12 13c-4 0-6-3-6-7 4 0 6 3 6 7z"/><path d="M12 11c0-4 2-7 7-7 0 4-3 7-7 7z"/></svg>Vườn</button>
+ <button data-tab="les"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2.5" y="14" width="4.5" height="7" rx="1.5"/><rect x="17" y="14" width="4.5" height="7" rx="1.5"/></svg>Chính tả</button>
  <button data-tab="col"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Bộ sưu tập</button>
  <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</button>
 </nav>
