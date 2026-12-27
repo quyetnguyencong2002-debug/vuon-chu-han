@@ -378,7 +378,7 @@ let fbEl=null,advT=0;
 function showFb(ok,w,res){hideFb();fbEl=document.createElement('div');fbEl.className='fb '+(ok?'good':'bad');
   let srs='';if(res&&res.changed){const s0=stage(res.old),s1=stage(res.c);srs='<div class="srs">'+plant(s1)+(s1>s0?'Cây lớn lên: '+STN[s0]+' → '+STN[s1]:s1<s0?'Cây héo về '+STN[s1]:STN[s1])+' · gặp lại '+esc(whenTxt(res.c))+'</div>'}
   else if(G.it.practice&&ok)srs='<div class="srs">Ôn thêm, lịch ôn giữ nguyên</div>';
-  fbEl.innerHTML='<div class="fbin"><h3>'+(ok?(combo>=5?'Tuyệt, combo '+combo:'Chính xác'):'Chưa đúng')+'</h3><div class="ans"><span class="a1">'+esc(w.hz)+'</span><span class="a2"><b>'+esc(w.py)+'</b> · <span class="hv">'+esc(hvOf(w.hz))+'</span><br>'+esc(w.vi)+'</span><button class="spk sm" data-say="'+esc(w.hz)+'" aria-label="Nghe">'+SPK+'</button>'+(w.ex?'<button class="spk sm" data-say="'+esc(w.ex)+'" aria-label="Nghe câu ví dụ" style="background:var(--leafd)">'+SPK+'</button>':'')+'</div>'+srs+'<button class="next" id="nx">Tiếp (Space)</button></div>';
+  fbEl.innerHTML='<div class="fbin"><h3>'+(ok?cheerTxt(combo>=5?'Tuyệt, combo '+combo:'Chính xác'):'Chưa đúng')+'</h3><div class="ans"><span class="a1">'+esc(w.hz)+'</span><span class="a2"><b>'+esc(w.py)+'</b> · <span class="hv">'+esc(hvOf(w.hz))+'</span><br>'+esc(w.vi)+'</span><button class="spk sm" data-say="'+esc(w.hz)+'" aria-label="Nghe">'+SPK+'</button>'+(w.ex?'<button class="spk sm" data-say="'+esc(w.ex)+'" aria-label="Nghe câu ví dụ" style="background:var(--leafd)">'+SPK+'</button>':'')+'</div>'+srs+'<button class="next" id="nx">Tiếp (Space)</button></div>';
   document.body.appendChild(fbEl);bindSay(fbEl);requestAnimationFrame(()=>fbEl&&fbEl.classList.add('show'));
   fbEl.querySelector('#nx').onclick=next;G.wait=next;
   if(ok&&S.set.adv){advT=setTimeout(()=>{if(G&&G.wait===next)next()},1300);fbEl.onpointerdown=()=>clearTimeout(advT)}}
@@ -508,7 +508,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.0.1';
+const APP_VER='2.0.2';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -640,7 +640,7 @@ function answerP2(k){if(!L2||L2.ans!=null)return;const q=L2.list[L2.i];L2.ans=k;
   if(ok){L2.st=(L2.st||0)+1;cheer(L2.st);L2.ok++;inc('correct');inc('listenOk');addXP(10);L2.xp+=10;fly('+10');sfx('ok')}else{L2.st=0;sfx('bad');got=thirst(pickWords([q.q[0],q.o[q.a][0]],4,q.lv))}const sown=sow([q.q[0],q.o[q.a][0]],q.lv);
   L2.res.push(ok);{const k='q-'+q.id,o=(S.les||(S.les={}))[k]||{};o.s=Math.max(o.s||0,ok?100:0);o.n=(o.n||0)+1;o.d=dayKey();S.les[k]=o;S.les.upd=Date.now()}checkQuests();save();
   document.querySelectorAll('.abc button').forEach((b,j)=>{b.disabled=true;b.classList.add(j===q.a?'right':j===k?'wrong':'dim')});
-  const show=()=>{$('#dres').innerHTML='<div class="dfb '+(ok?'good':'bad')+'"><h3>'+(ok?'Chính xác':'Đáp án đúng là '+'ABC'[q.a])+'</h3>'+lisToggles()+
+  const show=()=>{$('#dres').innerHTML='<div class="dfb '+(ok?'good':'bad')+'"><h3>'+(ok?cheerTxt('Chính xác'):'Đáp án đúng là '+'ABC'[q.a])+'</h3>'+lisToggles()+
     lineHTML(q.q[0],q.q[1],q.q[2],null,'Hỏi')+q.o.map((o,j)=>'<div class="'+(j===q.a?'okline':j===k?'badline':'')+'">'+lineHTML(o[0],o[1],o[2],'M|'+o[0],'ABC'[j])+'</div>').join('')+(got.length?'<div class="srs">'+thirstText(got)+'</div>':'')+sowText(sown)+'</div>'+
     '<div class="btnrow"><button class="btn" id="nx">'+(L2.i+1<L2.list.length?'Câu tiếp (Enter)':'Xem kết quả')+'</button></div>';bindSay($('#dres'));bindToggles(show);$('#nx').onclick=nextP2};
   show();const dr=$('#dres');if(dr&&dr.scrollIntoView)dr.scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -803,7 +803,7 @@ function submitRf(){if(!R||R.answered)return;const x=R.list[R.i],it=x.it;const t
   let srs='';if(r.res!=='ok'){const got=thirst((r.missing||[]).filter(h=>IDX[h]&&card(h)));if(got.length)srs=thirstText(got)}const sown=sow([it.zh],it.lv);
   checkQuests();save();
   const you=r.U&&!r.py?'<div class="diff you">Bạn gõ: '+r.U.map((w,i)=>'<span class="'+(r.mbU[i]?'':'x')+'">'+esc(w)+'</span>').join('')+'</div>':(typed.trim()?'<div class="diff you">Bạn gõ: '+esc(typed)+'</div>':'');
-  const head=r.res==='ok'?(r.score>=.99?'Chính xác':'Đúng, diễn đạt hợp lý'):r.res==='near'?(r.py?'Bạn gõ pinyin, hãy thử gõ chữ Hán':'Gần đúng'):typed.trim()?'Chưa đúng':'Đáp án';
+  const head=r.res==='ok'?cheerTxt(r.score>=.99?'Chính xác':'Đúng, diễn đạt hợp lý'):r.res==='near'?(r.py?'Bạn gõ pinyin, hãy thử gõ chữ Hán':'Gần đúng'):typed.trim()?'Chưa đúng':'Đáp án';
   const alts=rfAlts(it.zh);
   const tips=[];if(r.keyMiss)tips.push('Câu này luyện từ <b>'+esc(it.k)+'</b>, hãy thử dùng từ này.');
   (r.syn||[]).forEach(([a,b,n])=>tips.push('Bạn dùng <b>'+esc(a)+'</b>, câu mẫu dùng <b>'+esc(b)+'</b>. '+esc(n)));
@@ -941,7 +941,7 @@ function showGramEx(){const p=GX.p,q=GX.list[GX.i],n=GX.list.length,done=q.done;
   if(q.k==='f')body='<div class="rqh">Chọn từ điền vào chỗ trống</div><div class="zh exwc">'+esc(q.s.zh).split(esc(p.m)).join('<span class="blank">（　　）</span>')+'</div><div class="p3o exo">'+q.opts.map((o,j)=>'<button data-o="'+j+'" class="'+(done?(j===q.ans?'right':q.u===j?'wrong':'dim'):'')+'"'+(done?' disabled':'')+'><span class="k">'+'ABCD'[j]+'</span><span class="zh">'+esc(o)+'</span></button>').join('')+'</div>';
   else if(q.k==='o'){const used=new Set(q.pick);body='<div class="rqh">Sắp xếp thành câu đúng</div><div class="small">'+esc(q.s.vi)+'</div><div class="exans">'+(q.pick.length?q.pick.map((ci,j)=>'<button data-wr="'+j+'"'+(done?' disabled':'')+'>'+esc(q.ch[ci])+'</button>').join(''):'<span class="small">Bấm các cụm bên dưới theo thứ tự</span>')+'</div>'+(done?'':'<div class="exchips">'+q.ord.map(ci=>'<button data-wa="'+ci+'"'+(used.has(ci)?' disabled class="used"':'')+'>'+esc(q.ch[ci])+'</button>').join('')+'</div><div class="btnrow"><button class="btn" id="gchk"'+(q.pick.length<q.ch.length?' disabled':'')+'>Kiểm tra</button></div>')}
   else body='<div class="rqh">Dịch sang tiếng Trung, dùng điểm ngữ pháp vừa học</div><div class="exst">'+esc(q.s.vi)+'</div>'+(done?'<div class="small">Bạn viết: <span class="zh">'+esc(q.u||'')+'</span></div>':'<input class="search exin" id="gin" lang="zh-CN" autocomplete="off" placeholder="Gõ câu bằng chữ Hán"><div class="btnrow"><button class="btn" id="gchk">Kiểm tra</button></div>');
-  const fb=done?'<div class="dfb '+(q.ok===1?'good':q.ok>0?'mid':'bad')+'"><h3>'+(q.ok===1?'Chính xác':q.ok>0?'Gần đúng':'Chưa đúng')+'</h3><div class="exl"><div><span class="zh">'+grHL(q.s.zh,p.m)+'</span><small class="py">'+esc(q.s.py)+'</small><small>'+esc(q.s.vi)+'</small></div></div>'+(q.ok<1?'<div class="small">'+esc(p.p)+'</div>':'')+(q.srs?'<div class="srs">'+q.srs+'</div>':'')+'</div><div class="btnrow"><button class="btn" id="gnx">'+(GX.i+1<n?'Câu tiếp':'Xem kết quả')+'</button></div>':'';
+  const fb=done?'<div class="dfb '+(q.ok===1?'good':q.ok>0?'mid':'bad')+'"><h3>'+(q.ok===1?cheerTxt('Chính xác'):q.ok>0?'Gần đúng':'Chưa đúng')+'</h3><div class="exl"><div><span class="zh">'+grHL(q.s.zh,p.m)+'</span><small class="py">'+esc(q.s.py)+'</small><small>'+esc(q.s.vi)+'</small></div></div>'+(q.ok<1?'<div class="small">'+esc(p.p)+'</div>':'')+(q.srs?'<div class="srs">'+q.srs+'</div>':'')+'</div><div class="btnrow"><button class="btn" id="gnx">'+(GX.i+1<n?'Câu tiếp':'Xem kết quả')+'</button></div>':'';
   $('#game').innerHTML='<div class="gwrap"><div class="ghead"><button class="x" id="qx" aria-label="Thoát">×</button><div class="prog"><i style="width:'+((GX.i+(done?1:0))/n*100)+'%"></i></div><div class="combo">'+(GX.i+1)+'/'+n+'</div></div>'+
   '<div class="qlabel"><b>'+esc(p.t)+'</b></div><div class="rq exq">'+body+'</div>'+fb+'</div>';
   $('#qx').onclick=quitGram;
@@ -972,9 +972,10 @@ const CHEER=[[1,['Chuẩn không cần chỉnh!','Đúng rồi nha bạn iu!','�
  [10,['Combo {n}! Bạn đang thành idol chữ Hán rồi','Combo {n}! Pinyin nhìn thấy bạn còn phải cúi chào','Combo {n}! Gọi bạn là thần đồng được chưa?']],
  [15,['Combo {n}! Trùm cuối xuất hiện, cả server run sợ','Combo {n}! Ủa bạn là người hay từ điển biết đi?','Combo {n}! Nóng quá, ai bật quạt giùm cái']],
  [20,['Combo {n}! Huyền thoại sống của Vườn Chữ Hán','Combo {n}! Khổng Tử mà gặp chắc xin chữ ký','Combo {n}! Tới công chuyện luôn, không ai cản nổi']]];
-function cheer(n,extra){if(!n)return;let t=CHEER[0][1];for(const [k,a] of CHEER)if(n>=k)t=a;const msg=t[Math.floor(Math.random()*t.length)].replace('{n}',n);
-  const ic=n>=20?'👑':n>=10?'🏆':n>=5?'🔥':n>=3?'⭐':'🌱';document.querySelectorAll('.cheer').forEach(e=>e.remove());
-  const d=document.createElement('div');d.className='cheer'+(n>=5?' big':'');d.innerHTML='<span class="ci">'+ic+'</span><span>'+esc(msg)+(extra?'<small>'+esc(extra)+'</small>':'')+'</span>';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),1300);setTimeout(()=>d.remove(),1700)}
+let CHL=null;
+function cheer(n,extra){if(!n){CHL=null;return}let t=CHEER[0][1];for(const [k,a] of CHEER)if(n>=k)t=a;const msg=t[Math.floor(Math.random()*t.length)].replace('{n}',n);
+  const ic=n>=20?'👑':n>=10?'🏆':n>=5?'🔥':n>=3?'⭐':'🌱';CHL={t:Date.now(),html:'<span class="chw'+(n>=5?' big':'')+'"><span class="ci">'+ic+'</span>'+esc(msg)+(extra?' <small>'+esc(extra)+'</small>':'')+'</span>'}}
+function cheerTxt(def){return CHL&&Date.now()-CHL.t<6000?CHL.html:def}
 /* ---------- hồ sơ: tiến độ so với mục tiêu ---------- */
 function pathAnchor(){const st=pathStats(),c=st.c;const sig=c.lv+'|'+c.by;let a=S.set.pa;if(!a||a.sig!==sig){a={sig,d:dayKey(),pl:st.pl};S.set.pa=a;S.set.upd=Date.now();save()}return a}
 function renderProf(){const st=pathStats(),c=st.c,a=pathAnchor();const li=lvlInfo(S.xp);const sn=streakAlive();
