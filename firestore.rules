@@ -5,5 +5,17 @@ service cloud.firestore {
     match /users/{uid}/data/{doc} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // Bảng xếp hạng nhóm: ai đã đăng nhập và biết mã nhóm thì xem được;
+    // mỗi người chỉ ghi hoặc xóa dòng của chính mình, gồm tên tự đặt, chuỗi ngày và XP.
+    match /boards/{code}/m/{uid} {
+      allow read: if request.auth != null && code.size() == 6;
+      allow create, update: if request.auth != null && request.auth.uid == uid && code.size() == 6
+        && request.resource.data.keys().hasOnly(['n', 'st', 'xp', 'wx', 'wk', 'at'])
+        && request.resource.data.n is string && request.resource.data.n.size() >= 2 && request.resource.data.n.size() <= 24
+        && request.resource.data.st is int && request.resource.data.xp is int && request.resource.data.wx is int
+        && request.resource.data.wk is string && request.resource.data.wk.size() <= 10
+        && request.resource.data.at is int;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
   }
 }
