@@ -316,7 +316,7 @@ function bindImport(after){const out=m=>{const e=$('#oldr');if(e)e.textContent=m
 let G=null,combo=0;
 function startRound(mode){ctx();const list=makeRound(mode);if(!list.length){toast('Chưa có từ nào để chơi');return}
   G={list,i:0,mode,xp:0,ok:0,bad:0,graded:0,newc:0,grow:0,dry:0,missed:[],fixAdded:false,maxC:0,prevType:'',total:list.filter(x=>x.t!=='intro').length};
-  combo=0;const chs=new Set(list.flatMap(x=>(x.hzs||[x.hz])).map(h=>IDX[h]&&IDX[h].au));chs.forEach(c=>loadChunk(c).catch(()=>{}));
+  combo=today().cb||0;const chs=new Set(list.flatMap(x=>(x.hzs||[x.hz])).map(h=>IDX[h]&&IDX[h].au));chs.forEach(c=>loadChunk(c).catch(()=>{}));
   $('#game').classList.remove('hide');document.body.style.overflow='hidden';step()}
 function quit(){$('#game').classList.add('hide');document.body.style.overflow='';G=null;hideFb();save();render()}
 function head(){const done=G.list.slice(0,G.i).filter(x=>x.t!=='intro').length;const tot=G.list.filter(x=>x.t!=='intro').length;
@@ -356,11 +356,11 @@ function answer(i){if(!G||G.answered)return;G.answered=true;const q=G.q,it=G.it,
     const wasDue=c&&c[0]===2&&c[2]<=Date.now();const st0=stage(c);
     res=grade(q.hz,qv,!!it.practice);
     if(res.changed){G.graded++;if(wasDue){inc('rev');G.dry++}if(stage(res.c)>st0)G.grow++}}
-  if(ok){combo++;G.maxC=Math.max(G.maxC,combo);mx('maxCombo',combo);G.ok++;inc('correct');if(ms<3000)inc('fast');
+  if(ok){combo++;today().cb=combo;G.maxC=Math.max(G.maxC,combo);mx('maxCombo',combo);G.ok++;inc('correct');if(ms<3000)inc('fast');
     if(q.type==='listen')inc('listenOk');if(q.type==='vi2hz')inc('prodOk');if(q.type==='tone')inc('toneOk');
     const gain=Math.round((10+(ms<3000?5:ms<5000?2:0))*mult());addXP(gain);G.xp+=gain;fly('+'+gain);sfx('ok');
     const cb=$('#cb');if(cb){cb.innerHTML=combo>=2?FLAME.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px"')+combo+(mult()>1?' ×'+mult():''):'';if(combo%5===0){cb.classList.add('big');toast('Combo '+combo+'! XP ×'+mult())}}}
-  else{combo=0;G.bad++;sfx('bad');if(!it.fix&&!G.missed.includes(q.hz))G.missed.push(q.hz);const cb=$('#cb');if(cb)cb.innerHTML=''}
+  else{combo=0;today().cb=0;G.bad++;sfx('bad');if(!it.fix&&!G.missed.includes(q.hz))G.missed.push(q.hz);const cb=$('#cb');if(cb)cb.innerHTML=''}
   checkQuests();save();
   showFb(ok,w,res);if(S.set.auto&&q.type!=='listen')say(w.hz)}
 function fly(t){const d=document.createElement('div');d.className='xpfly';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),900)}
@@ -381,7 +381,7 @@ function showMatch(hzs){const ws=hzs.map(h=>IDX[h]);const L=shuffle(ws.map(w=>({
     if(!sel||sel.side===side){document.querySelectorAll('.mgrid .sel').forEach(e=>e.classList.remove('sel'));sel={side,x,b};b.classList.add('sel');if(side==='L')say(x.k);return}
     if(sel.x.k===x.k){sfx('ok');[sel.b,b].forEach(e=>{e.classList.remove('sel');e.classList.add('ok');setTimeout(()=>e.classList.add('gone'),250)});sel=null;left--;
       if(!left){const sec=(performance.now()-t0)/1000;const gain=Math.max(10,Math.round((40-sec)*(miss?0.5:1)))+(miss?0:10);addXP(gain);G.xp+=gain;fly('+'+gain);inc('correct',4-Math.min(4,miss));setTimeout(()=>{toast(miss?'Ghép xong · +'+gain+' XP':'Ghép hoàn hảo trong '+Math.round(sec)+' giây · +'+gain+' XP');next()},450)}}
-    else{sfx('bad');miss++;combo=0;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),350);sel.b.classList.remove('sel');sel=null}})}
+    else{sfx('bad');miss++;combo=0;today().cb=0;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),350);sel.b.classList.remove('sel');sel=null}})}
 function endRound(){const d=today();inc('rounds');const perfect=G.bad===0;if(perfect)inc('perfect');
   const bonus=15+(perfect?25:0);addXP(bonus);G.xp+=bonus;bumpStreak();checkQuests();save();sfx('end');
   const acc=Math.round(G.ok/Math.max(1,G.ok+G.bad)*100);const cn=counts();const due=cn.due+cn.learn;
@@ -498,7 +498,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='1.7.0';
+const APP_VER='1.7.1';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
