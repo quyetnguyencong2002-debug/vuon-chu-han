@@ -381,7 +381,7 @@ function showFb(ok,w,res){hideFb();fbEl=document.createElement('div');fbEl.class
   fbEl.innerHTML='<div class="fbin"><h3>'+(ok?cheerTxt(combo>=5?'Tuyệt, combo '+combo:'Chính xác'):'Chưa đúng')+'</h3><div class="ans"><span class="a1">'+esc(w.hz)+'</span><span class="a2"><b>'+esc(w.py)+'</b> · <span class="hv">'+esc(hvOf(w.hz))+'</span><br>'+esc(w.vi)+'</span><button class="spk sm" data-say="'+esc(w.hz)+'" aria-label="Nghe">'+SPK+'</button>'+(w.ex?'<button class="spk sm" data-say="'+esc(w.ex)+'" aria-label="Nghe câu ví dụ" style="background:var(--leafd)">'+SPK+'</button>':'')+'</div>'+srs+'<button class="next" id="nx">Tiếp (Space)</button></div>';
   document.body.appendChild(fbEl);bindSay(fbEl);requestAnimationFrame(()=>fbEl&&fbEl.classList.add('show'));
   fbEl.querySelector('#nx').onclick=next;G.wait=next;
-  if(ok&&S.set.adv){advT=setTimeout(()=>{if(G&&G.wait===next)next()},1300);fbEl.onpointerdown=()=>clearTimeout(advT)}}
+  if(ok&&S.set.adv){const cl=CHL&&Date.now()-CHL.t<6000?CHL.html.replace(/<[^>]*>/g,'').length:0;advT=setTimeout(()=>{if(G&&G.wait===next)next()},cl?Math.min(6500,2400+cl*60):1300);fbEl.onpointerdown=()=>clearTimeout(advT)}}
 function hideFb(){clearTimeout(advT);if(fbEl){fbEl.remove();fbEl=null}}
 function showMatch(hzs){const ws=hzs.map(h=>IDX[h]);const L=shuffle(ws.map(w=>({k:w.hz,t:w.hz,hz:1}))),R=shuffle(ws.map(w=>({k:w.hz,t:w.vi})));
   let sel=null,left=4,miss=0;const t0=performance.now();
@@ -508,7 +508,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.0.3';
+const APP_VER='2.0.4';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -985,7 +985,7 @@ const CHEER=[[1,['Chuẩn không cần chỉnh!','Đúng rồi nha bạn iu!','�
 let CHL=null;
 function cheer(n,extra){if(!n){CHL=null;return}let t=CHEER[0][1];for(const [k,a] of CHEER)if(n>=k)t=a;const msg=t[Math.floor(Math.random()*t.length)].replace('{n}',n);
   const ic=n>=20?'👑':n>=10?'🏆':n>=5?'🔥':n>=3?'⭐':'🌱';CHL={t:Date.now(),html:'<span class="chw'+(n>=5?' big':'')+'"><span class="ci">'+ic+'</span>'+esc(msg)+(extra?' <small>'+esc(extra)+'</small>':'')+'</span>'}}
-function cheerTxt(def){return CHL&&Date.now()-CHL.t<6000?CHL.html:def}
+function cheerTxt(def){return CHL&&Date.now()-CHL.t<8000?CHL.html:def}
 /* ---------- hồ sơ: tiến độ so với mục tiêu ---------- */
 function pathAnchor(){const st=pathStats(),c=st.c;const sig=c.lv+'|'+c.by;let a=S.set.pa;if(!a||a.sig!==sig){a={sig,d:dayKey(),pl:st.pl};S.set.pa=a;S.set.upd=Date.now();save()}return a}
 function renderProf(){const st=pathStats(),c=st.c,a=pathAnchor();const li=lvlInfo(S.xp);const sn=streakAlive();
