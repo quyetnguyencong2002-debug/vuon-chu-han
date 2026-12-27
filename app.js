@@ -194,8 +194,8 @@ function hvOf(hz){return [...hz].map(ch=>HZ[ch]?HZ[ch][0]:'').filter(Boolean).jo
 /* ---------- UI shell ---------- */
 let tab='home',plotLv=1,colLv=1,colQ='',colStage=-1,colLimit=120;
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
-function setTab(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||((t==='doc'||t==='exam')&&b.dataset.tab==='lis')));render();scrollTo(0,0)}
-function render(){if(!authKnown)return;if(FBCFG&&AUTH&&!USER&&!isGuest())return renderLogin();if(USER&&!syncReady)return renderLoading('Đang tải vườn…');if(!S.set.onb)return renderOnb();$('#nav').classList.remove('hide');if(tab==='home')renderHome();else if(tab==='les')renderLes();else if(tab==='lis')renderLis();else if(tab==='rf')renderRf();else if(tab==='dic')renderDic();else if(tab==='doc')renderDoc();else if(tab==='exam')renderExam();else if(tab==='col')renderCol();else renderSet()}
+function setTab(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||((t==='doc'||t==='exam')&&b.dataset.tab==='lis')||(t==='col'&&b.dataset.tab==='prof')));render();scrollTo(0,0)}
+function render(){if(!authKnown)return;if(FBCFG&&AUTH&&!USER&&!isGuest())return renderLogin();if(USER&&!syncReady)return renderLoading('Đang tải vườn…');if(!S.set.onb)return renderOnb();$('#nav').classList.remove('hide');if(tab==='home')renderHome();else if(tab==='les')renderLes();else if(tab==='lis')renderLis();else if(tab==='rf')renderRf();else if(tab==='dic')renderDic();else if(tab==='doc')renderDoc();else if(tab==='exam')renderExam();else if(tab==='col')renderCol();else if(tab==='prof')renderProf();else renderSet()}
 const LOUPE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const GEAR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g){e.preventDefault();setTab(g.dataset.go)}});
@@ -364,10 +364,10 @@ function answer(i){if(!G||G.answered)return;G.answered=true;const q=G.q,it=G.it,
     const wasDue=c&&c[0]===2&&c[2]<=Date.now();const st0=stage(c);
     res=grade(q.hz,qv,!!it.practice);
     if(res.changed){G.graded++;if(wasDue){inc('rev');G.dry++}if(stage(res.c)>st0)G.grow++}}
-  if(ok){combo++;today().cb=combo;G.maxC=Math.max(G.maxC,combo);mx('maxCombo',combo);G.ok++;inc('correct');if(ms<3000)inc('fast');
+  if(ok){combo++;today().cb=combo;cheer(combo,combo%5===0&&mult()>1?'XP ×'+mult():'');G.maxC=Math.max(G.maxC,combo);mx('maxCombo',combo);G.ok++;inc('correct');if(ms<3000)inc('fast');
     if(q.type==='listen')inc('listenOk');if(q.type==='vi2hz')inc('prodOk');if(q.type==='tone')inc('toneOk');
     const gain=Math.round((10+(ms<3000?5:ms<5000?2:0))*mult());addXP(gain);G.xp+=gain;fly('+'+gain);sfx('ok');
-    const cb=$('#cb');if(cb){cb.innerHTML=combo>=2?FLAME.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px"')+combo+(mult()>1?' ×'+mult():''):'';if(combo%5===0){cb.classList.add('big');toast('Combo '+combo+'! XP ×'+mult())}}}
+    const cb=$('#cb');if(cb){cb.innerHTML=combo>=2?FLAME.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px"')+combo+(mult()>1?' ×'+mult():''):'';if(combo%5===0)cb.classList.add('big')}}
   else{combo=0;today().cb=0;G.bad++;sfx('bad');if(!it.fix&&!G.missed.includes(q.hz))G.missed.push(q.hz);const cb=$('#cb');if(cb)cb.innerHTML=''}
   checkQuests();save();
   showFb(ok,w,res);if(S.set.auto&&q.type!=='listen')say(w.hz)}
@@ -390,7 +390,7 @@ function showMatch(hzs){const ws=hzs.map(h=>IDX[h]);const L=shuffle(ws.map(w=>({
     if(sel.x.k===x.k){sfx('ok');[sel.b,b].forEach(e=>{e.classList.remove('sel');e.classList.add('ok');setTimeout(()=>e.classList.add('gone'),250)});sel=null;left--;
       if(!left){const sec=(performance.now()-t0)/1000;const gain=Math.max(10,Math.round((40-sec)*(miss?0.5:1)))+(miss?0:10);addXP(gain);G.xp+=gain;fly('+'+gain);inc('correct',4-Math.min(4,miss));setTimeout(()=>{toast(miss?'Ghép xong · +'+gain+' XP':'Ghép hoàn hảo trong '+Math.round(sec)+' giây · +'+gain+' XP');next()},450)}}
     else{sfx('bad');miss++;combo=0;today().cb=0;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),350);sel.b.classList.remove('sel');sel=null}})}
-function endRound(){const d=today();inc('rounds');const perfect=G.bad===0;if(perfect)inc('perfect');
+function endRound(){const d=today();if(G.mode==='weak')inc('pm_wk');inc('rounds');const perfect=G.bad===0;if(perfect)inc('perfect');
   const bonus=15+(perfect?25:0);addXP(bonus);G.xp+=bonus;bumpStreak();checkQuests();save();sfx('end');
   const acc=Math.round(G.ok/Math.max(1,G.ok+G.bad)*100);const cn=counts();const due=cn.due+cn.learn;
   const chest=Math.random()<.35;const li=lvlInfo(S.xp);
@@ -506,7 +506,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='1.9.0';
+const APP_VER='1.9.1';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -623,7 +623,7 @@ function lisHead(i,n,lab){return '<div class="ghead"><button class="x" id="qx" a
 function quitLis(){if(L2)L2.tok++;if(L3)L3.tok++;L2=L3=null;$('#game').classList.add('hide');document.body.style.overflow='';save();render()}
 /* Part 2 */
 function prio(arr,kf){const r=x=>{const v=(S.les||{})[kf(x)];return !v?0:(v.s||0)<100?1:2};return shuffle(arr.slice()).sort((a,b)=>r(a)-r(b))}
-function startP2(lv){ctx();const pool=prio(LIS.q2.filter(x=>x.lv===lv),x=>'q-'+x.id).slice(0,10);if(!pool.length)return;loadChunk(pool[0].au).catch(()=>{});
+function startP2(lv,given){ctx();const pool=given||prio(LIS.q2.filter(x=>x.lv===lv),x=>'q-'+x.id).slice(0,10);if(!pool.length)return;loadChunk(pool[0].au).catch(()=>{});
   L2={lv,list:pool,i:0,ok:0,xp:0,tok:0,res:[]};$('#game').classList.remove('hide');document.body.style.overflow='hidden';showP2()}
 async function playP2(){const q=L2.list[L2.i],tok=++L2.tok;const mark=k=>document.querySelectorAll('.abc button').forEach((b,j)=>b.classList.toggle('playing',j===k));
   mark(-1);await say(q.q[0]);for(let k=0;k<3;k++){if(!L2||L2.tok!==tok)return;await sleep(600);if(!L2||L2.tok!==tok)return;mark(k);await say('M|'+q.o[k][0])}if(L2&&L2.tok===tok)mark(-1)}
@@ -635,7 +635,7 @@ function showP2(){const q=L2.list[L2.i];L2.ans=null;
   document.querySelectorAll('.abc button').forEach(b=>b.onclick=()=>answerP2(+b.dataset.k));playP2()}
 function answerP2(k){if(!L2||L2.ans!=null)return;const q=L2.list[L2.i];L2.ans=k;L2.tok++;if(SRC)try{SRC.stop()}catch(e){}
   const ok=k===q.a;inc('ans');let got=[];
-  if(ok){L2.ok++;inc('correct');inc('listenOk');addXP(10);L2.xp+=10;fly('+10');sfx('ok')}else{sfx('bad');got=thirst(pickWords([q.q[0],q.o[q.a][0]],4,q.lv))}const sown=sow([q.q[0],q.o[q.a][0]],q.lv);
+  if(ok){L2.st=(L2.st||0)+1;cheer(L2.st);L2.ok++;inc('correct');inc('listenOk');addXP(10);L2.xp+=10;fly('+10');sfx('ok')}else{L2.st=0;sfx('bad');got=thirst(pickWords([q.q[0],q.o[q.a][0]],4,q.lv))}const sown=sow([q.q[0],q.o[q.a][0]],q.lv);
   L2.res.push(ok);{const k='q-'+q.id,o=(S.les||(S.les={}))[k]||{};o.s=Math.max(o.s||0,ok?100:0);o.n=(o.n||0)+1;o.d=dayKey();S.les[k]=o;S.les.upd=Date.now()}checkQuests();save();
   document.querySelectorAll('.abc button').forEach((b,j)=>{b.disabled=true;b.classList.add(j===q.a?'right':j===k?'wrong':'dim')});
   const show=()=>{$('#dres').innerHTML='<div class="dfb '+(ok?'good':'bad')+'"><h3>'+(ok?'Chính xác':'Đáp án đúng là '+'ABC'[q.a])+'</h3>'+lisToggles()+
@@ -797,7 +797,7 @@ function rfGrade(id,res){const st=rfSt(),now=Date.now(),D1=864e5;const c=st[id]|
   st[id]=[res==='bad'?now+10*MIN:now+ivl*D1,ivl,c[2]+1];S.rfu=Date.now()}
 function submitRf(){if(!R||R.answered)return;const x=R.list[R.i],it=x.it;const typed=$('#din').value;let r=checkReflex(typed,it);
   if(x.hint&&r.res==='ok')r.res='near';R.answered=true;x.r=r;x.typed=typed;inc('ans');rfGrade(it.id,r.res);
-  let gain=0;if(r.res==='ok'){R.ok++;inc('correct');gain=x.hint?8:15;sfx('ok')}else if(r.res==='near'){gain=6;sfx('seed')}else sfx('bad');if(gain){addXP(gain);R.xp+=gain;fly('+'+gain)}
+  let gain=0;R.st=r.res==='ok'?(R.st||0)+1:0;if(R.st)cheer(R.st);if(r.res==='ok'){R.ok++;inc('correct');gain=x.hint?8:15;sfx('ok')}else if(r.res==='near'){gain=6;sfx('seed')}else sfx('bad');if(gain){addXP(gain);R.xp+=gain;fly('+'+gain)}
   let srs='';if(r.res!=='ok'){const got=thirst((r.missing||[]).filter(h=>IDX[h]&&card(h)));if(got.length)srs=thirstText(got)}const sown=sow([it.zh],it.lv);
   checkQuests();save();
   const you=r.U&&!r.py?'<div class="diff you">Bạn gõ: '+r.U.map((w,i)=>'<span class="'+(r.mbU[i]?'':'x')+'">'+esc(w)+'</span>').join('')+'</div>':(typed.trim()?'<div class="diff you">Bạn gõ: '+esc(typed)+'</div>':'');
@@ -903,6 +903,43 @@ function submitRead(){const {r,pick}=RX;if(RX.done)return;RX.done=true;let ok=0,
   inc('rounds');if(ok===5)inc('perfect');bumpStreak();checkQuests();save();showRead();$('#game').scrollTop=0}
 function quitRead(){RX=null;$('#game').classList.add('hide');document.body.style.overflow='';save();if(tab==='doc')renderDoc();else render()}
 
+/* ---------- lời khen khi đúng liên tiếp ---------- */
+const CHEER=[[1,['Chính xác!','Đúng rồi!','Chuẩn luôn!','Giỏi lắm!']],[2,['Tuyệt quá!','Hai câu liền, quá đỉnh!','Đang lên phong độ!']],
+ [3,['Ba câu liền! Bạn đang vào guồng rồi','Bạn đang trở thành người làm vườn chăm chỉ!','Ba câu liền, không gì cản nổi bạn!']],
+ [4,['Bốn câu liền, chữ Hán đang dần thuộc về bạn!','Bạn đang trở thành mầm non chữ Hán!']],
+ [5,['Combo 5! Bạn đang trở thành cao thủ nhỏ','Combo 5! Cả vườn đang reo hò cho bạn']],
+ [6,['Combo {n}! Đầu óc bạn đang rất tỉnh táo','Combo {n}! Bạn đang trở thành học bá','Combo {n}! Ai cản được bạn nữa đây']],
+ [10,['Combo {n}! Bạn đang trở thành cao thủ chữ Hán','Combo {n}! Thầy giáo cũng phải nể bạn']],
+ [15,['Combo {n}! Bậc thầy chữ Hán đây rồi','Combo {n}! Bạn đang cháy hết mình']],
+ [20,['Combo {n}! Huyền thoại Vườn Chữ Hán','Combo {n}! Kỷ lục mới đang chờ bạn']]];
+function cheer(n,extra){if(!n)return;let t=CHEER[0][1];for(const [k,a] of CHEER)if(n>=k)t=a;const msg=t[Math.floor(Math.random()*t.length)].replace('{n}',n);
+  const ic=n>=20?'👑':n>=10?'🏆':n>=5?'🔥':n>=3?'⭐':'🌱';document.querySelectorAll('.cheer').forEach(e=>e.remove());
+  const d=document.createElement('div');d.className='cheer'+(n>=5?' big':'');d.innerHTML='<span class="ci">'+ic+'</span><span>'+esc(msg)+(extra?'<small>'+esc(extra)+'</small>':'')+'</span>';document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),1300);setTimeout(()=>d.remove(),1700)}
+/* ---------- hồ sơ: tiến độ so với mục tiêu ---------- */
+function pathAnchor(){const st=pathStats(),c=st.c;const sig=c.lv+'|'+c.by;let a=S.set.pa;if(!a||a.sig!==sig){a={sig,d:dayKey(),pl:st.pl};S.set.pa=a;S.set.upd=Date.now();save()}return a}
+function renderProf(){const st=pathStats(),c=st.c,a=pathAnchor();const li=lvlInfo(S.xp);const sn=streakAlive();
+  const tot=dayDiff(a.d,c.by),el=Math.max(0,dayDiff(a.d,dayKey()));const learnTot=Math.max(1,tot-Math.min(30,Math.floor(tot*.2)));
+  const exp=Math.min(st.T,Math.round(a.pl+(st.T-a.pl)*Math.min(1,el/learnTot)));const diff=st.pl-exp;
+  const keys=[];for(let i=13;i>=0;i--)keys.push(dayKey(addDays(Date.now(),-i)));const lg=k=>(S.log||{})[k]||{};
+  const mx=(f)=>Math.max(1,...keys.map(k=>lg(k)[f]||0));const mn=mx('n'),mr=mx('r');
+  const a14=keys.reduce((s,k)=>s+(lg(k).a||0),0),c14=keys.reduce((s,k)=>s+(lg(k).c||0),0);const act=keys.filter(k=>(lg(k).x||0)>0).length;
+  const lvRows=[];for(let l=1;l<=Math.max(c.lv,1);l++){const ws=BYLV[l]||[];const p=ws.filter(w=>card(w.hz)).length,m=ws.filter(w=>stage(card(w.hz))>=4).length;
+    lvRows.push('<div class="exbar"><span>'+LVNAMES[l]+'</span><div class="bar dual"><i style="width:'+(ws.length?p/ws.length*100:0)+'%"></i><i class="m" style="width:'+(ws.length?m/ws.length*100:0)+'%"></i></div><b>'+Math.round(ws.length?p/ws.length*100:0)+'%</b><small>'+p+'/'+ws.length+'</small></div>')}
+  const L=S.les||{};const cntP=pre=>Object.keys(L).filter(k=>k.startsWith(pre)).length;
+  const dictN=LESSONS.filter(x=>lesScore(x).s!=null).length;const rdN=cntP('r-');const exRows=[];for(let l=1;l<=5;l++){const sc=[...Array(10)].map((_,i)=>L[exKey(l,i+1)]).filter(Boolean);if(sc.length)exRows.push('<div class="pfx"><span>Thi thử '+LVNAMES[l]+'</span><b>'+Math.max(...sc.map(x=>x.b))+'/'+EXB[l].sec.length*100+'</b><small>'+sc.length+' đề'+(Math.max(...sc.map(x=>x.b))>=EXB[l].pass?' · đã đỗ':'')+'</small></div>')}
+  const rfN=Object.keys(S.rf||{}).length;const d=today();const pp=c.on?pathPlan():null;const pd=pp?pp.items.filter(pathDone).length:0;
+  $('#app').innerHTML=topBar()+'<section class="hero"><h1>Hồ sơ</h1><p>'+esc(USER&&USER.displayName?USER.displayName:'Người làm vườn')+' · cấp '+li.l+' '+esc(li.title)+' · '+S.xp+' XP · chuỗi '+sn+' ngày</p></section>'+
+  '<div class="box"><h2>Mục tiêu '+LVNAMES[c.lv]+' trước '+c.by.split('-').reverse().join('/')+'</h2>'+
+  '<div class="stats"><div class="stat"><b>'+st.pl+'</b><span>/'+st.T+' từ đã gieo</span></div><div class="stat"><b>'+st.ms+'</b><span>từ đã vững</span></div><div class="stat"><b>'+st.days+'</b><span>ngày còn lại</span></div></div>'+
+  '<div class="pgoal"><div class="bar big"><i style="width:'+(st.pl/st.T*100)+'%"></i><span class="mark" style="left:'+(exp/st.T*100)+'%"></span></div><div class="small">Vạch đen là số từ theo kế hoạch đến hôm nay: '+exp+' từ. '+(diff>=0?'Bạn đang <b class="ok">vượt '+diff+' từ</b> so với kế hoạch.':'Bạn đang <b class="no">chậm '+(-diff)+' từ</b>, khoảng '+Math.ceil(-diff/Math.max(1,st.nw))+' ngày học.')+'</div></div>'+
+  (pp?'<div class="small" style="margin-top:8px">Lộ trình hôm nay: '+pd+'/'+pp.items.length+' bước · cần khoảng '+st.nw+' từ mới mỗi ngày</div>':'')+'</div>'+
+  '<div class="box"><h2>Từ vựng theo cấp</h2>'+lvRows.join('')+'<div class="small">Màu nhạt: đã gieo · màu đậm: đã vững (ôn cách nhau từ 10 ngày)</div></div>'+
+  '<div class="box"><h2>14 ngày qua</h2><div class="stats"><div class="stat"><b>'+act+'</b><span>ngày có học</span></div><div class="stat"><b>'+(a14?Math.round(c14/a14*100):0)+'%</b><span>câu đúng</span></div><div class="stat"><b>'+keys.reduce((s,k)=>s+(lg(k).n||0),0)+'</b><span>từ mới</span></div></div>'+
+  '<h3>Từ mới mỗi ngày</h3><div class="bars">'+keys.map(k=>{const v=lg(k).n||0;return '<div style="height:'+(v/mn*100)+'%" title="'+v+'"><span>'+(+k.slice(8))+'</span></div>'}).join('')+'</div><div style="height:20px"></div>'+
+  '<h3>Lượt ôn mỗi ngày</h3><div class="bars rv">'+keys.map(k=>{const v=lg(k).r||0;return '<div style="height:'+(v/mr*100)+'%" title="'+v+'"><span>'+(+k.slice(8))+'</span></div>'}).join('')+'</div><div style="height:20px"></div></div>'+
+  '<div class="box"><h2>Các module</h2><div class="pfx"><span>Chép chính tả</span><b>'+dictN+'</b><small>bài đã chép</small></div><div class="pfx"><span>Đọc hiểu</span><b>'+rdN+'</b><small>bài đã đọc</small></div><div class="pfx"><span>Phản xạ</span><b>'+rfN+'</b><small>câu đã luyện</small></div>'+(typeof grN==='function'?'<div class="pfx"><span>Ngữ pháp</span><b>'+grN()+'</b><small>bài đã học</small></div>':'')+exRows.join('')+'</div>'+
+  '<div class="btnrow"><button class="btn ghost" id="pfw">Danh sách từ đã gieo</button><button class="btn ghost" id="pfs">Đổi mục tiêu</button></div>';
+  $('#pfw').onclick=()=>setTab('col');$('#pfs').onclick=()=>setTab('set')}
 /* ---------- lộ trình học mỗi ngày ---------- */
 function pathCfg(){const s=S.set;return {on:s.pon!==false,lv:s.pl||4,by:s.pd||'2027-06-30',min:s.pm||120}}
 function pathDays(by){const end=new Date(by+'T23:59:59').getTime();return Math.max(0,Math.ceil((end-Date.now())/864e5))}
@@ -913,28 +950,36 @@ function pathStats(){const c=pathCfg();const T=W.filter(w=>w.lv<=c.lv);const pl=
   const eta=pace>0?Math.ceil(rem/pace):null;
   return {c,T:T.length,pl,ms,rem,days,reserve,learn,nw,cur:Math.min(5,cur),pace,eta,phase:days<=0?'het':days<=reserve||rem===0?'de':'hoc'}}
 const PMOD={dict:['Chép chính tả','1 bài',10],p2:['Nghe hỏi đáp','10 câu',6],rd:['Đọc hiểu','1 bài',8],rf:['Phản xạ','10 câu',8],p3:['Nghe hội thoại','3 bài',8]};
-function pathPlan(){const d=today(),st=pathStats(),c=st.c;const sig=[c.lv,c.by,c.min].join('|');
+function pathPlan(){const d=today(),st=pathStats(),c=st.c;const sig=[c.lv,c.by,c.min,'v2'].join('|');
   if(!d.pp||d.pp.sig!==sig){const cn=counts();const due0=cn.due+cn.learn;const nw=st.phase==='hoc'?Math.min(40,st.nw):Math.min(10,st.nw);const items=[];let left=c.min;
     if(due0>0){const m=Math.max(3,Math.ceil(due0*7/60));items.push({k:'rev',n:due0,m});left-=m}
     if(nw>0){const m=Math.ceil(nw*.6);items.push({k:'new',n:nw,m});left-=m}
-    const dow=new Date().getDay();const lastEx=Object.keys(S.les||{}).filter(k=>/^e\d-/.test(k)).map(k=>S.les[k].d).sort().pop();
-    const exDue=st.phase==='de'?(Math.floor(Date.now()/864e5)%2===0):(dow===0||!lastEx||(Date.now()-new Date(lastEx+'T00:00:00').getTime())/864e5>7);
-    if(exDue){const L=st.phase==='de'?c.lv:Math.min(st.cur,c.lv);const m=EXB[L].min;if(left>=m){items.push({k:'ex',n:1,m,L});left-=m}}
+    const dow=new Date().getDay();const exL=pathExamLv(st);
+    const exDue=exL&&(st.phase==='de'?(Math.floor(Date.now()/864e5)%2===0):dow===0);
+    if(exDue&&left>=EXB[exL].min){const m=EXB[exL].min;items.push({k:'ex',n:1,m,L:exL});left-=m}
+    else if(dow===0&&left>=10){items.push({k:'wk',n:1,m:10});left-=10}
     const cyc=['dict','p2','rd','rf','p3','rd','rf','p2','dict','p3'];const cnt={};let i=0;while(left>=6&&i<30){const k=cyc[i%cyc.length];i++;const m=PMOD[k][2];if(m>left)continue;cnt[k]=(cnt[k]||0)+1;left-=m}
     Object.keys(PMOD).forEach(k=>{if(cnt[k])items.push({k,n:cnt[k],m:cnt[k]*PMOD[k][2]})});
     d.pp={sig,lv:st.cur,items,start:{rev:d.rev||0,newc:d.newc||0}};d.bonusNew=Math.max(d.bonusNew||0,nw-S.set.newPer);save()}
   return d.pp}
+function lvFrac(l){const ws=BYLV[l]||[];return ws.length?ws.filter(w=>card(w.hz)).length/ws.length:0}
+function pathExamLv(st){const top=Math.min(5,st.c.lv);for(let L=top;L>=1;L--){if(lvFrac(L)<.8)continue;const best=Math.max(0,...[...Array(10)].map((_,i)=>((S.les||{})[exKey(L,i+1)]||{}).b||0));
+    if(L===top&&st.phase==='de')return L;if(best<EXB[L].pass||lvFrac(L+1)>=.8||L===top)return best<EXB[L].pass||L===top?L:0;return 0}return 0}
+function knownFrac(texts){let n=0,k=0;texts.forEach(t=>wordsIn(t).forEach(([h])=>{n++;if(card(h))k++}));return n?k/n:1}
+function pickKnown(arr,kf,txt,c){const sc=arr.map(x=>({x,f:knownFrac(txt(x)),r:(S.les||{})[kf(x)]?1:0}));const good=sc.filter(o=>o.f>=.75);const use=(good.length>=c?good:sc).sort((a,b)=>a.r-b.r||b.f-a.f);return use.slice(0,c).map(o=>o.x)}
 function pathDone(it){const d=today(),pp=d.pp;if(it.k==='rev'){const cn=counts();return cn.due+cn.learn===0||(d.rev||0)-(pp.start.rev||0)>=it.n}
-  if(it.k==='new')return (d.newc||0)>=it.n;if(it.k==='ex')return (d.pm_ex||0)>=1;return (d['pm_'+it.k]||0)>=it.n}
-function pathProg(it){const d=today();if(it.k==='rev')return Math.min(it.n,Math.max(0,(d.rev||0)-(d.pp.start.rev||0)));if(it.k==='new')return Math.min(it.n,d.newc||0);if(it.k==='ex')return Math.min(1,d.pm_ex||0);return Math.min(it.n,d['pm_'+it.k]||0)}
-function pathLabel(it,lv){if(it.k==='rev')return ['Tưới cây','Ôn '+it.n+' từ đến hạn'];if(it.k==='new')return ['Gieo hạt mới',it.n+' từ mới'];if(it.k==='ex')return ['Thi thử','1 đề '+LVNAMES[it.L]];
-  const p=PMOD[it.k];return [p[0],(it.n>1?it.n+' lượt × ':'')+p[1]+' · '+LVNAMES[lv]]}
-function pathGo(it,lv){if(it.k==='rev'||it.k==='new')return startRound(it.k==='new'&&counts().due+counts().learn===0?'new':undefined);
+  if(it.k==='new')return (d.newc||0)>=it.n;if(it.k==='ex')return (d.pm_ex||0)>=1;if(it.k==='wk')return (d.pm_wk||0)>=1;return (d['pm_'+it.k]||0)>=it.n}
+function pathProg(it){const d=today();if(it.k==='rev')return Math.min(it.n,Math.max(0,(d.rev||0)-(d.pp.start.rev||0)));if(it.k==='new')return Math.min(it.n,d.newc||0);if(it.k==='ex')return Math.min(1,d.pm_ex||0);if(it.k==='wk')return Math.min(1,d.pm_wk||0);return Math.min(it.n,d['pm_'+it.k]||0)}
+function pathLabel(it,lv){if(it.k==='rev')return ['Tưới cây','Ôn '+it.n+' từ đến hạn'];if(it.k==='new')return ['Gieo hạt mới',it.n+' từ mới'];if(it.k==='ex')return ['Thi thử','1 đề '+LVNAMES[it.L]+' (bạn đã gieo đủ từ cấp này)'];if(it.k==='wk')return ['Ôn tập tuần','1 vòng luyện từ yếu trong số từ đã học'];
+  const p=PMOD[it.k];return [p[0],(it.n>1?it.n+' lượt × ':'')+p[1]+' · dùng từ bạn đã học']}
+function pathGo(it,lv){if(it.k==='wk')return startRound('weak');if(it.k==='rev'||it.k==='new')return startRound(it.k==='new'&&counts().due+counts().learn===0?'new':undefined);
   if(it.k==='ex'){const L=it.L;let n=1,b=1e9;for(let i=1;i<=10;i++){const sc=(S.les||{})[exKey(L,i)];if(!sc){n=i;b=-1;break}if(sc.b<b){b=sc.b;n=i}}return startExam(L,n)}
-  if(it.k==='dict'){const ls=LESSONS.filter(L=>L.lv===lv&&L.ss.length);const L=ls.find(L=>lesScore(L).s==null)||ls.sort((a,b)=>(lesScore(a).s||0)-(lesScore(b).s||0))[0];if(L)return startDict(L.key,'s');return}
+  if(it.k==='dict'){const ls=LESSONS.filter(L=>L.lv<=lv&&L.ss.length&&!L.sup);const kn=L=>L.ws.filter(w=>card(w.hz)).length/Math.max(1,L.ws.length);
+    const L=ls.find(L=>kn(L)>=.9&&lesScore(L).s==null)||ls.filter(L=>kn(L)>=.9).sort((a,b)=>(lesScore(a).s||0)-(lesScore(b).s||0))[0]||ls.sort((a,b)=>kn(b)-kn(a))[0];if(L)return startDict(L.key,'s');return}
   if(it.k==='rf')return loadReflex().then(()=>startRf(lv)).catch(()=>toast('Chưa tải được dữ liệu'));
-  loadListen().then(()=>{if(it.k==='p2')return startP2(lv);if(it.k==='p3'){const q3=LIS.q3.filter(x=>x.lv===lv);return startP3(prio(q3,x=>'d-'+x.id).slice(0,3))}
-    if(it.k==='rd')return loadRead().then(()=>{let L=RD.filter(x=>x.lv===lv);if(!L.length)L=RD.filter(x=>x.lv<=lv);startRead(prio(L,x=>'r-'+x.id)[0])})}).catch(()=>toast('Chưa tải được dữ liệu'))}
+  loadListen().then(()=>{if(it.k==='p2')return startP2(lv,pickKnown(shuffle(LIS.q2.filter(x=>x.lv<=lv)),x=>'q-'+x.id,x=>[x.q[0],x.o[x.a][0]],10));
+    if(it.k==='p3')return startP3(pickKnown(shuffle(LIS.q3.filter(x=>x.lv<=lv)),x=>'d-'+x.id,x=>x.l.map(l=>l[1]),3));
+    if(it.k==='rd')return loadRead().then(()=>{startRead(pickKnown(shuffle(RD.filter(x=>x.lv<=lv)),x=>'r-'+x.id,x=>x.s.map(y=>y[0]),1)[0])})}).catch(()=>toast('Chưa tải được dữ liệu'))}
 function pathInfo(){const st=pathStats();return st.phase==='het'?'Ngày đã đặt đã qua, hãy chọn ngày mới.':'Còn '+st.days+' ngày. Cần khoảng '+st.nw+' từ mới mỗi ngày ('+st.rem+' từ '+LVNAMES[st.c.lv]+' trở xuống chưa gieo), '+st.reserve+' ngày cuối để luyện đề.'}
 function pathCard(){const c=pathCfg();if(!c.on)return '';const st=pathStats();const pp=pathPlan();const its=pp.items;const done=its.filter(pathDone);
   const tm=its.reduce((a,x)=>a+x.m,0),dm=done.reduce((a,x)=>a+x.m,0);const nx=its.find(x=>!pathDone(x));
@@ -955,7 +1000,7 @@ function pathSheet(){const st=pathStats(),c=st.c;const sh=document.createElement
   '<p>Cần gieo khoảng <b>'+st.nw+' từ mới mỗi ngày</b> trong '+st.learn+' ngày học, rồi dành '+st.reserve+' ngày cuối để ôn và luyện đề '+LVNAMES[c.lv]+'.</p>'+
   '<p class="small">'+(st.pace>0?'7 ngày qua bạn gieo trung bình '+(Math.round(st.pace*10)/10)+' từ/ngày. '+(ok?'Với nhịp này bạn gieo xong vào khoảng '+etaD+', kịp kế hoạch.':'Với nhịp này phải tới khoảng '+etaD+' mới gieo xong, chậm hơn kế hoạch. Làm đủ lộ trình mỗi ngày để bắt kịp.'):'Chưa có số liệu 7 ngày qua. Làm lộ trình mỗi ngày để có dự báo.')+'</p>'+
   '<h3>Từ vựng theo cấp</h3>'+lvRows.join('')+(exs.length?'<h3>Thi thử</h3><div class="small">'+exs.map(esc).join('<br>')+'</div>':'')+
-  '<h3>Mỗi ngày gồm</h3><div class="small">Tưới hết từ đến hạn, gieo đủ từ mới, rồi các bài nghe, đọc, chép chính tả và phản xạ ở cấp bạn đang học cho đủ thời gian. Chủ nhật có thêm một đề thi thử. Trong '+st.reserve+' ngày cuối, cứ 2 ngày làm một đề '+LVNAMES[c.lv]+'.</div>'+
+  '<h3>Mỗi ngày gồm</h3><div class="small">Tưới hết từ đến hạn, gieo đủ từ mới, rồi các bài nghe, đọc, chép chính tả và phản xạ ở cấp bạn đang học cho đủ thời gian. Bài nghe, đọc và chép chính tả được chọn theo từ bạn đã gieo. Đề thi thử chỉ được xếp vào Chủ nhật khi bạn đã gieo từ 80% từ của cấp đó; trước đó Chủ nhật là một vòng ôn từ yếu. Trong '+st.reserve+' ngày cuối, cứ 2 ngày làm một đề '+LVNAMES[c.lv]+'.</div>'+
   '<div class="btnrow"><button class="btn ghost" id="pc">Đóng</button></div></div>';document.body.appendChild(sh);sh.onclick=e=>{if(e.target===sh)sh.remove()};sh.querySelector('#pc').onclick=()=>sh.remove()}
 /* ---------- luyện đề HSK (đề tự soạn theo cấu trúc HSK 2.0) ---------- */
 let EX=null,exLv=0,EXT=null;
