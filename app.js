@@ -312,14 +312,21 @@ function importOld(d){
   const lvDone=new Set(Object.keys(passed).filter(k=>/^f\d$/.test(k)).map(k=>+k.slice(1)));
   const lnDone=new Set(Object.keys(passed).filter(k=>/^\d+$/.test(k)).map(Number));
   for(const w of W){if(card(w.hz)||w.lv>5)continue;if(lvDone.has(w.lv)||lnDone.has(w.ln)){const ivl=3+rnd(6);S.cards[w.hz]=[2,0,addDays(now,1+rnd(14)),ivl,2.5,1,0,dayKey()];dirty(w.hz);known++}}
-  if(n+known){S.set.onb=true;S.set.upd=Date.now();buildOrder();save()}
-  return {n,known,skip}}
-function importMsg(r){return r.err?r.err:(r.n+r.known)?'Đã nhập '+r.n+' thẻ ôn'+(r.known?' và trồng '+r.known+' từ của các bài đã qua':'')+'. Lịch ôn cũ được giữ nguyên.':'File không có thẻ nào mới hơn tiến độ hiện tại.'}
-function importUI(){return '<div class="box set" style="margin-top:12px"><h2>Nhập tiến độ từ ứng dụng cũ</h2><p class="small" style="margin:0">Luyện Nói HSK: vào Cài đặt, bấm "Xuất tiến độ" để tải file luyen-noi-tien-do.json, rồi chọn file đó ở đây. Sổ Từ HSK: chép đoạn ở mục "Xuất tiến trình sang ứng dụng Luyện nói" rồi dán vào ô bên dưới. Từ nào có lịch ôn bên đó sẽ giữ đúng lịch; từ của các bài đã qua mà chưa có thẻ được trồng thành cây non.</p>'+
+  // ngữ pháp Luyện Nói (_path.gram[số bài].best ≥ 0.8) → các điểm ngữ pháp cùng bài trong game
+  let gn=0;const lg=(d._path&&d._path.gram)||{};
+  if(GR)for(const k in lg){const a=lg[k];if(!a||(a.best||0)<.8)continue;const pct=Math.round(a.best*100),dk=a.date?dayKey(a.date):dayKey();
+    for(const p of GR){if(p.les.split('-')[1]!==String(k))continue;const key='g-'+p.id,o=(S.les||(S.les={}))[key];if(o&&(o.b||0)>=pct)continue;
+      S.les[key]={s:pct,b:pct,n:(o&&o.n)||1,d:(o&&o.d)||dk};gn++}}
+  if(gn)S.les.upd=Date.now();
+  if(n+known){S.set.onb=true;S.set.upd=Date.now();buildOrder()}
+  if(n+known+gn)save();
+  return {n,known,skip,gn}}
+function importMsg(r){if(r.err)return r.err;const a=[];if(r.n)a.push(r.n+' thẻ ôn');if(r.known)a.push('trồng '+r.known+' từ của các bài đã qua');if(r.gn)a.push(r.gn+' điểm ngữ pháp đã học');return a.length?'Đã nhập '+a.join(', ')+'. Lịch ôn cũ được giữ nguyên.':'File không có gì mới hơn tiến độ hiện tại.'}
+function importUI(){return '<div class="box set" style="margin-top:12px"><h2>Nhập tiến độ từ ứng dụng cũ</h2><p class="small" style="margin:0">Luyện Nói HSK: vào Cài đặt, bấm "Xuất tiến độ" để tải file luyen-noi-tien-do.json, rồi chọn file đó ở đây. Sổ Từ HSK: chép đoạn ở mục "Xuất tiến trình sang ứng dụng Luyện nói" rồi dán vào ô bên dưới. Từ nào có lịch ôn bên đó sẽ giữ đúng lịch; ngữ pháp đã học đạt từ 80% bên Luyện Nói được tính là đã học; từ của các bài đã qua mà chưa có thẻ được trồng thành cây non.</p>'+
   '<label class="btn ghost" style="display:flex;align-items:center;justify-content:center;margin-top:10px;font-size:16px;cursor:pointer">Chọn file tiến độ<input type="file" id="oldf" accept=".json,.txt,application/json,text/plain" hidden></label>'+
   '<textarea id="oldt" placeholder="Hoặc dán đoạn tiến độ vào đây" style="margin-top:10px"></textarea><button class="btn ghost" id="oldb" style="width:100%;margin-top:8px;min-height:48px;font-size:16px">Nhập đoạn đã dán</button><p class="small" id="oldr" role="status"></p></div>'}
 function bindImport(after){const out=m=>{const e=$('#oldr');if(e)e.textContent=m;toast(m)};
-  const run=d=>{if(!d){out('Nội dung không phải JSON hợp lệ.');return}const r=importOld(d);out(importMsg(r));if(!r.err&&(r.n+r.known))setTimeout(after,1200)};
+  const run=async d=>{if(!d){out('Nội dung không phải JSON hợp lệ.');return}if(d._path&&d._path.gram)try{await loadGram()}catch(e){}const r=importOld(d);out(importMsg(r));if(!r.err&&(r.n+r.known+(r.gn||0)))setTimeout(after,1200)};
   const f=$('#oldf');if(f)f.onchange=async e=>{const x=e.target.files[0];e.target.value='';if(!x)return;run(parseTxt(await x.text()))};
   const b=$('#oldb');if(b)b.onclick=()=>run(parseTxt($('#oldt').value))}
 /* ---------- game ---------- */
@@ -508,7 +515,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.0.4';
+const APP_VER='2.0.5';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
