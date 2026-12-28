@@ -19,7 +19,7 @@ let W=[],IDX={},HZ={},EV=[],BYLV={};
 const LVNAMES={1:'HSK 1',2:'HSK 2',3:'HSK 3',4:'HSK 4',5:'HSK 5',6:'Chuyên ngành'};
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;
 async function getJSON(url,label){
-  const r=await fetch(vq(url));if(!r.ok)throw new Error(url+' '+r.status);
+  const r=await dataFetch(url);if(!r.ok)throw new Error(url+' '+r.status);
   if(!r.body||!label)return r.json();
   const rd=r.body.getReader();let n=0,parts=[];
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;const m=$('#ldmsg');if(m)m.textContent=label+' '+Math.round(n/1024)+' KB'}
@@ -164,6 +164,8 @@ let AC=null;const CH={},CHP={},BUF={};let SRC=null;let audioOK=null;
 function ctx(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 function chunkOf(text){const w=IDX[text];if(w)return w.au;const x=EXI[text];return x==null?null:x}
 let EXI={};const AUDIO_BASE=window.AUDIO_BASE||'';
+/* dữ liệu bài học tải từ GitHub Pages (cùng nơi với giọng đọc) để Firebase Hosting chỉ phục vụ trang và app.js; lỗi thì tải từ Firebase */
+function dataFetch(pth){const loc=()=>fetch(vq(pth));if(!AUDIO_BASE)return loc();return fetch(AUDIO_BASE+pth+'?v='+APP_VER).then(r=>{if(!r.ok)throw 0;return r}).catch(loc)}
 function bigFetch(pth){const loc=()=>fetch(vq(pth));if(!AUDIO_BASE)return loc();return fetch(AUDIO_BASE+pth+'?d=1').then(r=>{if(!r.ok)throw 0;return r}).catch(loc)}
 function loadChunk(c){if(c==null)return Promise.reject();if(CH[c])return Promise.resolve(CH[c]);if(!CHP[c]){const f=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});const pth='audio/a'+pad2(c)+'.json';CHP[c]=f(AUDIO_BASE+pth).catch(e=>{if(AUDIO_BASE)return f(pth);throw e}).then(j=>(CH[c]=j)).catch(e=>{delete CHP[c];throw e})}return CHP[c]}
 function b64(u){const s=atob(u.split(',')[1]);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b.buffer}
@@ -523,7 +525,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.2.1';
+const APP_VER='2.2.2';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -589,7 +591,7 @@ function footHTML(){return '<footer class="foot">Copyright © 2026 QuyetNguyen (
 
 /* ---------- luyện nghe: chép đoạn + hỏi đáp (Part 2) + hội thoại (Part 3) ---------- */
 let LIS=null,LISP=null,PBY={},PAT={},lisLv=0,L2=null,L3=null;
-function loadListen(){if(LIS)return Promise.resolve(LIS);if(!LISP)LISP=fetch(vq('data/listen.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{LIS=j;buildListen();return j}).catch(e=>{LISP=null;throw e});return LISP}
+function loadListen(){if(LIS)return Promise.resolve(LIS);if(!LISP)LISP=dataFetch('data/listen.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{LIS=j;buildListen();return j}).catch(e=>{LISP=null;throw e});return LISP}
 function buildListen(){PBY={};PAT={};
   const reg=(t,c)=>{if(t&&!IDX[t]&&EXI[t]==null)EXI[t]=c};
   for(const p of LIS.p){const L={key:'p-'+p.id,lv:p.lv,sup:true,psg:p,t:'Kiểm tra nghe: '+p.t,at:p.at,ws:[],ss:p.s.map(s=>({hz:'',ex:s[0],exp:s[1],exv:s[2],au:p.au}))};
@@ -789,7 +791,7 @@ function rfAlts(zh){const out=[];const add=s=>{if(s&&s!==zh&&!out.includes(s))ou
   if(/^不要/.test(zh))add(zh.replace(/^不要/,'别'));
   if(/很喜欢/.test(zh))add(zh.replace('很喜欢','特别喜欢'));
   return out.slice(0,2)}
-function loadReflex(){if(RF)return Promise.resolve(RF);if(!RFP)RFP=fetch(vq('data/reflex.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{RF=j.r.map(r=>{const o={};j.cols.forEach((k,i)=>o[k]=r[i]);return o});RFBY={};RF.forEach(x=>{RFBY[x.id]=x;if(x.au!=null&&!IDX[x.zh]&&EXI[x.zh]==null)EXI[x.zh]=x.au});return RF}).catch(e=>{RFP=null;throw e});return RFP}
+function loadReflex(){if(RF)return Promise.resolve(RF);if(!RFP)RFP=dataFetch('data/reflex.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{RF=j.r.map(r=>{const o={};j.cols.forEach((k,i)=>o[k]=r[i]);return o});RFBY={};RF.forEach(x=>{RFBY[x.id]=x;if(x.au!=null&&!IDX[x.zh]&&EXI[x.zh]==null)EXI[x.zh]=x.au});return RF}).catch(e=>{RFP=null;throw e});return RFP}
 const rfSt=()=>S.rf||(S.rf={});
 function rfPool(lv){const items=RF.filter(x=>x.lv===lv);const now=Date.now();const st=rfSt();
   const idxOf=k=>LESSONS.findIndex(L=>L.key===k);let maxI=-1;LESSONS.forEach((L,i)=>{if(L.lv===lv&&L.ws.some(w=>card(w.hz)))maxI=Math.max(maxI,i)});
@@ -893,7 +895,7 @@ const RDTIP={so:'Gạch chân mọi con số và mốc giờ trong đoạn, ghi 
  y:'Chú ý câu đầu, câu cuối và các từ nối như 因为, 所以, 但是, 可是, 其实. Ý chính và lý do thường nằm ngay sau chúng.',
  sl:'So từng đáp án với đoạn văn và loại đáp án trái với đoạn. Câu hỏi có 不, 没 thì chọn điều KHÔNG được nói tới.',
  tu:'Đoán nghĩa từ ngữ cảnh: đọc câu trước và câu sau, xem từ đó đứng ở vị trí nào và nói về cái gì.'};RDTIP.tg=RDTIP.so;
-function loadRead(){if(RD)return Promise.resolve(RD);if(!RDP)RDP=fetch(vq('data/reading.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(RD=j.r)).catch(e=>{RDP=null;throw e});return RDP}
+function loadRead(){if(RD)return Promise.resolve(RD);if(!RDP)RDP=dataFetch('data/reading.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(RD=j.r)).catch(e=>{RDP=null;throw e});return RDP}
 function segBar(on){return '<div class="seg"><button data-seg="lis" class="'+(on==='lis'?'on':'')+'">Nghe</button><button data-seg="doc" class="'+(on==='doc'?'on':'')+'">Đọc hiểu</button><button data-seg="gram" class="'+(on==='gram'?'on':'')+'">Ngữ pháp</button><button data-seg="exam" class="'+(on==='exam'?'on':'')+'">Luyện đề</button></div>'}
 function bindSeg(){document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>setTab(b.dataset.seg))}
 function renderDoc(){if(!docLv)docLv=Math.min(6,plotLv||1);
@@ -932,7 +934,7 @@ function quitRead(){RX=null;$('#game').classList.add('hide');document.body.style
 
 /* ---------- ngữ pháp theo bài ---------- */
 let GR=null,GRP=null,grLv=0,GX=null;
-function loadGram(){if(GR)return Promise.resolve(GR);if(!GRP)GRP=fetch(vq('data/grammar.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(GR=j.g)).catch(e=>{GRP=null;throw e});return GRP}
+function loadGram(){if(GR)return Promise.resolve(GR);if(!GRP)GRP=dataFetch('data/grammar.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(GR=j.g)).catch(e=>{GRP=null;throw e});return GRP}
 function grN(){return Object.keys(S.les||{}).filter(k=>k.startsWith('g-')).length}
 function grCurLesson(lv){const ls=LESSONS.filter(L=>L.lv===lv&&!L.sup);for(const L of ls){if(L.ws.filter(w=>card(w.hz)).length/Math.max(1,L.ws.length)<.9)return L.no}return ls.length+1}
 function grNext(lv){if(!GR)return null;const sc=p=>(S.les||{})['g-'+p.id];const av=GR.filter(p=>p.lv<lv||(p.lv===lv&&p.lno<=grCurLesson(lv)));
@@ -1036,8 +1038,13 @@ function lbMine(){return {n:String(lbCfg().n||'').slice(0,24),st:streakAlive()|0
 let lbLast='';
 function lbPush(now){const c=lbCfg();if(!c.on||!c.c||!FS||!UID)return;clearTimeout(lbPushT);lbPushT=setTimeout(()=>{try{const m=lbMine(),sig=c.c+'|'+m.n+'|'+m.st+'|'+m.xp+'|'+m.wk;if(sig===lbLast)return;lbLast=sig;lbCol(c.c).doc(UID).set(m).catch(e=>{lbLast='';console.warn('lb',e)})}catch(e){}},now?0:120000)}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)s+=A[x%A.length];return s}
-async function lbLoad(){const c=lbCfg();if(!c.on||!c.c||!FS||!UID)return;try{const q=await lbCol(c.c).limit(100).get();const k=wkKey();
-  LBD=q.docs.map(d=>{const x=d.data()||{};return {id:d.id,n:String(x.n||'?').slice(0,24),st:x.st|0,xp:x.xp|0,wx:x.wk===k?(x.wx|0):0}})}catch(e){console.warn('lb',e);LBD={err:1}}lbRender()}
+let lbAt=0;
+function lbCache(c){try{const o=JSON.parse(localStorage.getItem('vch-lb')||'null');if(o&&o.c===c&&o.u===UID&&Date.now()-o.t<300000){lbAt=o.t;return o.d}}catch(e){}return null}
+async function lbLoad(force){const c=lbCfg();if(!c.on||!c.c||!FS||!UID)return;
+  // mỗi lần tải bảng tốn 1 lượt đọc Firestore cho mỗi người trong nhóm, nên giữ kết quả 5 phút
+  if(!force){const hit=lbCache(c.c);if(hit){LBD=hit;lbRender();return}}
+  try{const q=await lbCol(c.c).limit(100).get();const k=wkKey();
+  LBD=q.docs.map(d=>{const x=d.data()||{};return {id:d.id,n:String(x.n||'?').slice(0,24),st:x.st|0,xp:x.xp|0,wx:x.wk===k?(x.wx|0):0}});lbAt=Date.now();try{localStorage.setItem('vch-lb',JSON.stringify({c:c.c,u:UID,t:lbAt,d:LBD}))}catch(e){}}catch(e){console.warn('lb',e);LBD={err:1}}lbRender()}
 function lbShare(c){return 'Vào nhóm học tiếng Trung của mình trên Vườn Chữ Hán nhé: mở vuon-chu-han.web.app, đăng nhập, vào Hồ sơ, mục Bảng xếp hạng nhóm, nhập mã '+c}
 function lbRender(){const box=document.getElementById('lbx');if(!box)return;const c=lbCfg();const H='<h2>Bảng xếp hạng nhóm</h2>';
   if(!FS||!UID){box.innerHTML='<div class="box">'+H+'<p class="small">Đăng nhập tài khoản để thi đua với bạn bè: tạo nhóm, gửi mã nhóm cho bạn, rồi cùng xem chuỗi ngày và điểm XP của nhau.</p></div>';return}
@@ -1049,7 +1056,7 @@ function lbRender(){const box=document.getElementById('lbx');if(!box)return;cons
     const nm=()=>{const n=($('#lbn').value||'').replace(/\s+/g,' ').trim().slice(0,24);if(n.length<2){$('#lbm').textContent='Nhập tên hiển thị, ít nhất 2 ký tự.';return null}return n};
     if(lbEdit){$('#lbsv').onclick=()=>{const n=nm();if(!n)return;S.set.lb=Object.assign({},c,{n});S.set.upd=Date.now();lbEdit=false;save();lbPush(true);if(Array.isArray(LBD)){const me=LBD.find(x=>x.id===UID);if(me)me.n=n}lbRender()};$('#lbcx').onclick=()=>{lbEdit=false;lbRender()};return}
     const go=code=>{const n=nm();if(!n)return;if(!/^[A-Z2-9]{6}$/.test(code)){$('#lbm').textContent='Mã nhóm gồm 6 chữ hoặc số, ví dụ K7P2QX.';return}
-      S.set.lb={on:true,n,c:code};S.set.upd=Date.now();save();lbPush(true);LBD=null;lbRender();setTimeout(lbLoad,900)};
+      S.set.lb={on:true,n,c:code};S.set.upd=Date.now();save();lbPush(true);LBD=null;lbRender();setTimeout(()=>lbLoad(true),900)};
     $('#lbnew').onclick=()=>go(newCode());$('#lbjoin').onclick=()=>go(($('#lbc').value||'').trim().toUpperCase());return}
   let rows=Array.isArray(LBD)?LBD.filter(x=>x.id!==UID):[];const mine=lbMine();rows.push({id:UID,n:mine.n,st:mine.st,xp:mine.xp,wx:mine.wx});
   const key=lbTab==='w'?'wx':'xp';rows.sort((a,b)=>b[key]-a[key]||b.st-a.st);
@@ -1059,7 +1066,7 @@ function lbRender(){const box=document.getElementById('lbx');if(!box)return;cons
     '<div class="lbl">'+rows.map((r,i)=>'<div class="lbr'+(r.id===UID?' me':'')+'"><span class="lbk">'+(i+1)+'</span><span class="lbnm">'+esc(r.n)+(r.id===UID?' <small>(bạn)</small>':'')+'</span><span class="lbst" title="Chuỗi ngày">'+FLAME+r.st+'</span><b>'+r[key]+' XP</b></div>').join('')+'</div>'+
     '<div class="lbbtn"><button class="btn ghost" id="lbsh">Chép lời mời</button><button class="btn ghost" id="lbrf">Tải lại</button><button class="btn ghost" id="lbed">Đổi tên</button><button class="btn ghost" id="lblv">Rời nhóm</button></div></div>';
   document.querySelectorAll('[data-lbt]').forEach(b=>b.onclick=()=>{lbTab=b.dataset.lbt;lbRender()});
-  $('#lbrf').onclick=()=>{lbPush(true);LBD=null;lbRender();setTimeout(lbLoad,600)};$('#lbed').onclick=()=>{lbEdit=true;lbRender()};
+  $('#lbrf').onclick=()=>{if(Date.now()-lbAt<30000){toast('Bảng vừa được tải, thử lại sau ít giây nhé');return}lbPush(true);LBD=null;lbRender();setTimeout(()=>lbLoad(true),600)};$('#lbed').onclick=()=>{lbEdit=true;lbRender()};
   $('#lbsh').onclick=async()=>{const t=lbShare(c.c);try{await navigator.clipboard.writeText(t);toast('Đã chép lời mời có mã nhóm')}catch(e){prompt('Chép lời mời này',t)}};
   $('#lblv').onclick=async()=>{if(!confirm('Rời nhóm '+c.c+'? Tên và điểm của bạn sẽ biến mất khỏi bảng của nhóm.'))return;try{await lbCol(c.c).doc(UID).delete()}catch(e){}
     S.set.lb={on:false,n:c.n};S.set.upd=Date.now();save();LBD=null;lbRender()};
