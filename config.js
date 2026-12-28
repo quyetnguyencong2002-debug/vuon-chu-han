@@ -9,3 +9,5 @@ window.FIREBASE_CONFIG = {
 };
 /* Giọng đọc (khoảng 90 MB) luôn tải từ GitHub Pages để không dùng hết hạn mức băng thông miễn phí của Firebase Hosting. */
 window.AUDIO_BASE = /github\.io$/.test(location.hostname) || /^(localhost|127\.)/.test(location.hostname) ? '' : 'https://quyetnguyencong2002-debug.github.io/vuon-chu-han/';
+/* Khóa reCAPTCHA (loại chấm điểm, công khai, nằm sẵn trong trang) cho Firebase App Check. */
+window.APPCHECK_KEY = '6Lcr31IuAAAAAG8VZlaaO9NsdmBPLEWKHUsZrelq';

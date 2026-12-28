@@ -525,7 +525,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.2.3';
+const APP_VER='2.2.4';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -1464,7 +1464,10 @@ async function boot(){
     BYLV[6]=EV.map(h=>IDX[h]).filter(Boolean);buildLessons(wd.evg);
     try{quoteSides();const ft=document.getElementById('foot');if(ft)ft.outerHTML=footHTML();loadListen().catch(()=>{})}catch(e){}
   }catch(e){$('#app').innerHTML='<div class="loading"><p>Không tải được dữ liệu từ vựng. Kiểm tra mạng rồi tải lại trang.</p></div>';return}
-  if(FBCFG&&window.firebase){try{firebase.initializeApp(FBCFG);AUTH=firebase.auth();FS=firebase.firestore();
+  if(FBCFG&&window.firebase){try{firebase.initializeApp(FBCFG);
+      /* App Check: reCAPTCHA (chấm điểm ẩn, không hiện ô tích) chứng minh yêu cầu đến từ trang thật; khóa đặt ở window.APPCHECK_KEY trong config.js */
+      if(window.APPCHECK_KEY&&firebase.appCheck){try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(window.APPCHECK_KEY),true)}catch(e){console.warn('appcheck',e)}}
+      AUTH=firebase.auth();FS=firebase.firestore();
       AUTH.onAuthStateChanged(u=>{authKnown=true;if(G)quitSilently();useAccount(u)});renderLoading('Đang kiểm tra đăng nhập…');return}
     catch(e){console.error(e)}}
   authKnown=true;load();buildOrder();plotLv=Math.min(5,S.set.start||1);colLv=plotLv;render()}
