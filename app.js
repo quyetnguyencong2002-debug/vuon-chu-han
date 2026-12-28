@@ -525,7 +525,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.2.2';
+const APP_VER='2.2.3';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -1016,7 +1016,7 @@ function renderProf(){const st=pathStats(),c=st.c,a=pathAnchor();const li=lvlInf
   const L=S.les||{};const cntP=pre=>Object.keys(L).filter(k=>k.startsWith(pre)).length;
   const dictN=LESSONS.filter(x=>lesScore(x).s!=null).length;const rdN=cntP('r-');const exRows=[];for(let l=1;l<=5;l++){const sc=[...Array(10)].map((_,i)=>L[exKey(l,i+1)]).filter(Boolean);if(sc.length)exRows.push('<div class="pfx"><span>Thi thử '+LVNAMES[l]+'</span><b>'+Math.max(...sc.map(x=>x.b))+'/'+EXB[l].sec.length*100+'</b><small>'+sc.length+' đề'+(Math.max(...sc.map(x=>x.b))>=EXB[l].pass?' · đã đỗ':'')+'</small></div>')}
   const rfN=Object.keys(S.rf||{}).length;const d=today();const pp=c.on?pathPlan():null;const pd=pp?pp.items.filter(pathDone).length:0;
-  $('#app').innerHTML=topBar()+'<section class="hero"><h1>Hồ sơ</h1><p>'+esc(USER&&USER.displayName?USER.displayName:'Người làm vườn')+' · cấp '+li.l+' '+esc(li.title)+' · '+S.xp+' XP · chuỗi '+sn+' ngày</p></section>'+
+  $('#app').innerHTML=topBar()+'<section class="hero"><h1>Hồ sơ</h1><p>'+esc(USER&&uName(USER)?uName(USER):'Người làm vườn')+' · cấp '+li.l+' '+esc(li.title)+' · '+S.xp+' XP · chuỗi '+sn+' ngày</p></section>'+
   '<div class="box"><h2>Mục tiêu '+LVNAMES[c.lv]+' trước '+c.by.split('-').reverse().join('/')+'</h2>'+
   '<div class="stats"><div class="stat"><b>'+st.pl+'</b><span>/'+st.T+' từ đã gieo</span></div><div class="stat"><b>'+st.ms+'</b><span>từ đã vững</span></div><div class="stat"><b>'+st.days+'</b><span>ngày còn lại</span></div></div>'+
   '<div class="pgoal"><div class="bar big"><i style="width:'+(st.pl/st.T*100)+'%"></i><span class="mark" style="left:'+(exp/st.T*100)+'%"></span></div><div class="small">Vạch đen là số từ theo kế hoạch đến hôm nay: '+exp+' từ. '+(diff>=0?'Bạn đang <b class="ok">vượt '+diff+' từ</b> so với kế hoạch.':'Bạn đang <b class="no">chậm '+(-diff)+' từ</b>, khoảng '+Math.ceil(-diff/Math.max(1,st.nw))+' ngày học.')+'</div></div>'+
@@ -1387,24 +1387,69 @@ async function startSync(){try{
 function useAccount(u){USER=u;UID=u?u.uid:null;DB=u?fsAdapter(FS):null;syncReady=false;syncAt=0;syncErr='';dirtyC.clear();
   if(u){KEY='vuonchu.v1.'+u.uid;const had=(()=>{try{return localStorage.getItem(KEY)}catch(e){return null}})();
     if(!had){try{const g=localStorage.getItem('vuonchu.v1');if(g)localStorage.setItem(KEY,g)}catch(e){}}
-    S=blank();load();try{localStorage.removeItem('vuonchu.guest')}catch(e){}buildOrder();renderLoading('Đang tải vườn của '+(u.displayName||u.email||'bạn')+'…');startSync()}
+    S=blank();load();try{localStorage.removeItem('vuonchu.guest')}catch(e){}buildOrder();renderLoading('Đang tải vườn của '+(uName(u)||'bạn')+'…');startSync()}
   else{KEY='vuonchu.v1';S=blank();load();buildOrder();render()}}
 function renderLoading(m){$('#nav').classList.add('hide');$('#app').innerHTML='<div class="loading"><div class="hz">种</div><p>'+esc(m)+'</p></div>'}
 function authErr(e){const c=e&&e.code||'';return ({'auth/invalid-email':'Email không hợp lệ.','auth/missing-password':'Bạn chưa nhập mật khẩu.','auth/weak-password':'Mật khẩu cần ít nhất 6 ký tự.','auth/email-already-in-use':'Email này đã có tài khoản. Bấm Đăng nhập.','auth/invalid-credential':'Sai email hoặc mật khẩu.','auth/wrong-password':'Sai email hoặc mật khẩu.','auth/user-not-found':'Chưa có tài khoản với email này. Bấm Tạo tài khoản.','auth/too-many-requests':'Thử quá nhiều lần, đợi vài phút rồi thử lại.','auth/popup-closed-by-user':'Bạn đã đóng cửa sổ đăng nhập.','auth/unauthorized-domain':'Tên miền trang này chưa được thêm vào Firebase (Authentication, Settings, Authorized domains).','auth/network-request-failed':'Lỗi mạng, thử lại.','auth/operation-not-allowed':'Cách đăng nhập này chưa được bật trong Firebase.'})[c]||('Không đăng nhập được ('+(c||'lỗi')+').')}
-function renderLogin(){$('#nav').classList.add('hide');
+/* ---------- đăng nhập / tạo tài khoản ----------
+   Tài khoản bằng tên đăng nhập: Firebase chỉ nhận email, nên tên "lan.anh" được lưu thành lan.anh@id.vuon-chu-han.web.app
+   (địa chỉ không có hộp thư, không gửi thư tới đâu). Đăng nhập nhận cả tên đăng nhập lẫn email thật. */
+const UDOM='@id.vuon-chu-han.web.app';
+const uMail=n=>n.toLowerCase()+UDOM;
+function uName(u){if(!u)return '';const e=u.email||'';if(e.endsWith(UDOM))return e.slice(0,-UDOM.length);return u.displayName||e}
+function uSub(u){const e=(u&&u.email)||'';return e.endsWith(UDOM)?'Tên đăng nhập: '+e.slice(0,-UDOM.length):e}
+function chkUser(n){if(!n)return 'Bạn chưa nhập tên đăng nhập.';if(n.length<3||n.length>20)return 'Tên đăng nhập dài từ 3 đến 20 ký tự.';
+  if(!/^[a-z0-9._]+$/.test(n))return 'Tên đăng nhập chỉ gồm chữ thường không dấu, số, dấu chấm hoặc gạch dưới.';if(/^[._]|[._]$|\.\./.test(n))return 'Tên đăng nhập không bắt đầu hay kết thúc bằng dấu chấm, gạch dưới.';return ''}
+/* mã xác thực vẽ trên canvas: 5 ký tự dễ đọc, xoay lệch, có nhiễu */
+let CAP='',capTry=0;
+function crnd(n){const a=new Uint32Array(1);(window.crypto||{}).getRandomValues?crypto.getRandomValues(a):(a[0]=Math.random()*4294967295);return a[0]%n}
+function capNew(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';CAP='';for(let i=0;i<5;i++)CAP+=A[crnd(A.length)];capTry=0;
+  const c=$('#capc'),inp=$('#capi');if(inp)inp.value='';if(!c||!c.getContext)return;const x=c.getContext('2d');if(!x)return;const W2=c.width,H2=c.height;
+  x.fillStyle='#f3efe4';x.fillRect(0,0,W2,H2);
+  for(let i=0;i<6;i++){x.strokeStyle='hsl('+crnd(360)+',45%,'+(45+crnd(25))+'%)';x.lineWidth=1+crnd(2);x.beginPath();x.moveTo(crnd(W2),crnd(H2));x.bezierCurveTo(crnd(W2),crnd(H2),crnd(W2),crnd(H2),crnd(W2),crnd(H2));x.stroke()}
+  for(let i=0;i<5;i++){x.save();x.translate(18+i*(W2-30)/5,H2/2+crnd(9)-4);x.rotate((crnd(50)-25)*Math.PI/180);x.font='bold '+(24+crnd(8))+'px Georgia,serif';
+    x.fillStyle='hsl('+crnd(360)+',60%,'+(22+crnd(18))+'%)';x.textBaseline='middle';x.fillText(CAP[i],0,0);x.restore()}
+  for(let i=0;i<40;i++){x.fillStyle='rgba(0,0,0,'+(0.15+crnd(30)/100)+')';x.fillRect(crnd(W2),crnd(H2),2,2)}}
+function renderLogin(mode){$('#nav').classList.add('hide');const up=mode==='up';
+  const tabs='<div class="atabs" role="tablist"><button type="button" role="tab" id="t-in" aria-selected="'+!up+'" class="'+(up?'':'on')+'">Đăng nhập</button><button type="button" role="tab" id="t-up" aria-selected="'+up+'" class="'+(up?'on':'')+'">Tạo tài khoản</button></div>';
+  const fIn='<form id="ef" class="box set af" novalidate><label class="small" for="em">Tên đăng nhập hoặc email</label><input class="search" id="em" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Tên đăng nhập hoặc email">'+
+    '<input class="search" id="pw" type="password" autocomplete="current-password" placeholder="Mật khẩu"><p class="aerr" id="lm" role="alert"></p>'+
+    '<button class="btn" type="submit" id="si" style="width:100%">Đăng nhập</button><button class="small" type="button" id="fp" style="text-align:left;text-decoration:underline;min-height:40px">Quên mật khẩu?</button></form>';
+  const fUp='<form id="uf" class="box set af" novalidate><label class="small" for="un">Tên đăng nhập</label><input class="search" id="un" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="ví dụ: lan.anh"><p class="small ahint">3 đến 20 ký tự: chữ thường không dấu, số, dấu chấm, gạch dưới.</p>'+
+    '<label class="small" for="p1">Mật khẩu</label><input class="search" id="p1" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự"><input class="search" id="p2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu">'+
+    '<label class="small" for="capi">Mã xác thực</label><div class="capr"><canvas id="capc" width="170" height="54" aria-label="Mã xác thực, 5 ký tự"></canvas><button type="button" class="btn ghost" id="capn" aria-label="Đổi mã khác">↻</button></div>'+
+    '<input class="search" id="capi" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" placeholder="Nhập 5 ký tự trong ảnh">'+
+    '<input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'+
+    '<p class="aerr" id="lm" role="alert"></p><button class="btn" type="submit" id="suo" style="width:100%">Tạo tài khoản</button><p class="small ahint">Tài khoản bằng tên đăng nhập không gắn email, nên nếu quên mật khẩu sẽ không lấy lại được. Hãy ghi nhớ mật khẩu.</p></form>';
   $('#app').innerHTML='<div class="end" style="text-align:left"><div class="hero"><h1>Vườn Chữ Hán</h1><p>Mỗi từ là một cây. Trả lời đúng thì cây lớn lên, tới hạn ôn thì cây khát nước. 4.105 từ HSK 1–5, đủ giọng đọc.</p>'+plotDemo()+'</div>'+
   '<h2 style="font-size:24px;margin:6px 0 4px">Đăng nhập để giữ vườn của bạn</h2><p class="small" style="margin:0 0 10px">Mỗi tài khoản có vườn, lịch ôn và chuỗi ngày riêng, dùng được trên cả điện thoại và máy tính.</p>'+
-  '<button class="btn" id="gg" style="width:100%">Đăng nhập bằng Google</button>'+
-  '<form id="ef" class="box set" style="margin-top:14px" novalidate><label class="small" for="em">Hoặc dùng email</label><input class="search" id="em" type="email" autocomplete="email" placeholder="Email"><input class="search" id="pw" type="password" autocomplete="current-password" placeholder="Mật khẩu (ít nhất 6 ký tự)">'+
-  '<div class="grid2"><button class="btn" type="submit" id="si">Đăng nhập</button><button class="btn ghost" type="button" id="su">Tạo tài khoản</button></div><button class="small" type="button" id="fp" style="text-align:left;text-decoration:underline;min-height:40px">Quên mật khẩu?</button></form>'+
-  '<p class="small" id="lm" role="status" style="min-height:1.5em"></p><button class="btn ghost" id="gu" style="width:100%">Chơi thử không đăng nhập</button><p class="small">Mở trang trong Chrome hoặc Safari. Trình duyệt bên trong Zalo hay Facebook có thể chặn đăng nhập Google.</p></div>';
-  const msg=t=>{$('#lm').textContent=t};const em=()=>$('#em').value.trim(),pw=()=>$('#pw').value;
-  $('#gg').onclick=async()=>{msg('Đang mở Google…');const pv=new firebase.auth.GoogleAuthProvider();try{await AUTH.signInWithPopup(pv)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||'')){try{await AUTH.signInWithRedirect(pv)}catch(e2){msg(authErr(e2))}}else msg(authErr(e))}};
-  $('#ef').onsubmit=async e=>{e.preventDefault();msg('Đang đăng nhập…');try{await AUTH.signInWithEmailAndPassword(em(),pw())}catch(x){msg(authErr(x))}};
-  $('#su').onclick=async()=>{msg('Đang tạo tài khoản…');try{await AUTH.createUserWithEmailAndPassword(em(),pw())}catch(x){msg(authErr(x))}};
-  $('#fp').onclick=async()=>{if(!em()){msg('Nhập email trước, rồi bấm lại.');return}try{await AUTH.sendPasswordResetEmail(em());msg('Đã gửi thư đặt lại mật khẩu tới '+em()+'.')}catch(x){msg(authErr(x))}};
-  $('#gu').onclick=()=>{try{localStorage.setItem('vuonchu.guest','1')}catch(e){}render()}}
-function accountUI(){if(!FBCFG)return '';return '<div class="box set" style="margin-top:12px"><h2>Tài khoản</h2>'+(USER?'<div class="row"><label>'+esc(USER.displayName||'')+'<small>'+esc(USER.email||'')+'</small></label><button class="btn ghost" id="so" style="min-height:44px;font-size:15px;padding:0 14px">Đăng xuất</button></div>':'<div class="row"><label>Chưa đăng nhập<small>Đăng nhập để giữ tiến độ trên mọi máy. Vườn đang chơi sẽ được chuyển vào tài khoản nếu tài khoản đó còn trống.</small></label><button class="btn ghost" id="li" style="min-height:44px;font-size:15px;padding:0 14px">Đăng nhập</button></div>')+'</div>'}
+  '<button class="btn" id="gg" style="width:100%">Đăng nhập bằng Google</button>'+tabs+(up?fUp:fIn)+
+  '<button class="btn ghost" id="gu" style="width:100%;margin-top:14px">Chơi thử không đăng nhập</button><p class="small">Mở trang trong Chrome hoặc Safari. Trình duyệt bên trong Zalo hay Facebook có thể chặn đăng nhập Google.</p></div>';
+  const msg=(t,ok)=>{const m=$('#lm');if(!m)return;m.textContent=t;m.classList.toggle('ok',!!ok);if(t&&!ok)m.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  const busy=(id,on,txt)=>{const b=$('#'+id);if(!b)return;if(on){b.dataset.t=b.textContent;b.textContent=txt;b.disabled=true}else{b.textContent=b.dataset.t||b.textContent;b.disabled=false}};
+  const bad=(id,t)=>{const el=$('#'+id);if(el){el.classList.add('ebad');el.focus()}msg(t)};
+  document.querySelectorAll('.af input').forEach(i=>i.addEventListener('input',()=>{i.classList.remove('ebad');msg('')}));
+  $('#t-in').onclick=()=>renderLogin('in');$('#t-up').onclick=()=>renderLogin('up');
+  $('#gg').onclick=async()=>{msg('Đang mở Google…',1);const pv=new firebase.auth.GoogleAuthProvider();try{await AUTH.signInWithPopup(pv)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||'')){try{await AUTH.signInWithRedirect(pv)}catch(e2){msg(authErr(e2))}}else msg(authErr(e))}};
+  $('#gu').onclick=()=>{try{localStorage.setItem('vuonchu.guest','1')}catch(e){}render()};
+  if(!up){const em=()=>$('#em').value.trim(),pw=()=>$('#pw').value;
+    $('#ef').onsubmit=async e=>{e.preventDefault();let id=em();if(!id)return bad('em','Bạn chưa nhập tên đăng nhập hoặc email.');if(!pw())return bad('pw','Bạn chưa nhập mật khẩu.');
+      if(!id.includes('@')){id=id.toLowerCase();const er=chkUser(id);if(er)return bad('em',er);id=uMail(id)}
+      busy('si',1,'Đang đăng nhập…');msg('');try{await AUTH.signInWithEmailAndPassword(id,pw())}catch(x){busy('si',0);const c=x&&x.code||'';msg(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Sai tên đăng nhập, email hoặc mật khẩu.':authErr(x))}};
+    $('#fp').onclick=async()=>{const id=em();if(!id.includes('@')){msg(id?'Tài khoản bằng tên đăng nhập không có email nên không gửi thư đặt lại được. Tài khoản bằng email thì nhập email rồi bấm lại.':'Nhập email của bạn trước, rồi bấm lại.');return}
+      try{await AUTH.sendPasswordResetEmail(id);msg('Đã gửi thư đặt lại mật khẩu tới '+id+'.',1)}catch(x){msg(authErr(x))}};
+    return}
+  capNew();$('#capn').onclick=()=>{capNew();$('#capi').focus()};
+  $('#uf').onsubmit=async e=>{e.preventDefault();if($('#hp').value)return;
+    const n=$('#un').value.trim().toLowerCase(),p1=$('#p1').value,p2=$('#p2').value,cp=$('#capi').value.trim().toUpperCase();
+    const er=chkUser(n);if(er)return bad('un',er);if(p1.length<6)return bad('p1','Mật khẩu cần ít nhất 6 ký tự.');if(p2!==p1)return bad('p2','Hai lần nhập mật khẩu chưa giống nhau.');
+    if(!cp)return bad('capi','Bạn chưa nhập mã xác thực.');
+    if(cp!==CAP){capTry++;const t=capTry;capNew();capTry=t;return bad('capi','Mã xác thực chưa đúng, mình đã đổi mã mới. Thử lại nhé.')}
+    busy('suo',1,'Đang tạo tài khoản…');msg('');
+    try{const r=await AUTH.createUserWithEmailAndPassword(uMail(n),p1);try{await r.user.updateProfile({displayName:n})}catch(x){}}
+    catch(x){busy('suo',0);capNew();const c=x&&x.code||'';if(c==='auth/email-already-in-use')return bad('un','Tên đăng nhập "'+n+'" đã có người dùng. Chọn tên khác, hoặc chuyển sang Đăng nhập.');msg(authErr(x))}};
+  setTimeout(()=>{const u=$('#un');if(u&&matchMedia('(pointer:fine)').matches)u.focus()},50)}
+function accountUI(){if(!FBCFG)return '';return '<div class="box set" style="margin-top:12px"><h2>Tài khoản</h2>'+(USER?'<div class="row"><label>'+esc(uName(USER))+'<small>'+esc(uSub(USER))+'</small></label><button class="btn ghost" id="so" style="min-height:44px;font-size:15px;padding:0 14px">Đăng xuất</button></div>':'<div class="row"><label>Chưa đăng nhập<small>Đăng nhập để giữ tiến độ trên mọi máy. Vườn đang chơi sẽ được chuyển vào tài khoản nếu tài khoản đó còn trống.</small></label><button class="btn ghost" id="li" style="min-height:44px;font-size:15px;padding:0 14px">Đăng nhập</button></div>')+'</div>'}
 function bindAccount(){const so=$('#so');if(so)so.onclick=async()=>{clearTimeout(pushT);try{await push()}catch(e){}await AUTH.signOut()};const li=$('#li');if(li)li.onclick=()=>{try{localStorage.removeItem('vuonchu.guest')}catch(e){}render()}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&DB&&syncReady){clearTimeout(pushT);pushFirst=0;push();try{lbPush(true)}catch(e){}}});
 
