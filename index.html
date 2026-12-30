@@ -358,6 +358,20 @@ b.gm{color:#c0392b}
 .capr{display:flex;gap:8px;align-items:center;margin-top:6px}.capr canvas{border-radius:10px;border:1px solid light-dark(#d9d2c0,#3a3a3a);width:170px;height:54px;max-width:70%}
 .capr .btn{min-height:54px;min-width:54px;padding:0;font-size:22px}
 .btn:disabled{opacity:.6;cursor:wait}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.rtile,.rch{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 4px;min-height:84px;min-width:0;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.rtile .zh,.rch .zh{font-family:"Noto Serif SC","Songti SC",serif;font-size:28px;line-height:1.15}.rtile .zh i,.rqbig i{font-style:normal;font-size:.5em;opacity:.65;margin-left:3px}
+.rtile b,.rch b{font-size:12px;color:var(--leaf)}.rtile small,.rch small{font-size:11px;color:var(--mut);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtile.known{border:2px solid var(--leaf)}.rch.on{border:2px solid var(--sun)}
+.rsub{font-weight:700;color:var(--mut);margin:12px 0 6px;font-size:13px}
+.rmodes{display:grid;gap:8px}.rmodes .btn{width:100%}
+.rbig{text-align:center;padding:4px 0}.rbig .zh{font-family:"Noto Serif SC","Songti SC",serif;font-size:76px;line-height:1.1;color:var(--leaf)}.rbig h2{margin:2px 0;letter-spacing:.05em}.rbig .zh2{font-family:"Noto Serif SC","Songti SC",serif;font-size:20px}
+.rdet{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}.rdh{display:flex;gap:10px;align-items:center;margin-bottom:6px}.rdh .zh{font-family:"Noto Serif SC","Songti SC",serif;font-size:40px;line-height:1}.rdh .spk{margin-left:auto}
+.rws{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:14px}.rws svg{width:18px;height:18px;vertical-align:middle}
+.rqbig{font-family:"Noto Serif SC","Songti SC",serif;font-size:64px;line-height:1.15;color:var(--leaf);margin:4px 0}
+.p3o .zh{font-family:"Noto Serif SC","Songti SC",serif;font-size:24px}
+.rexp{margin-top:10px;font-size:14px}.spk{min-width:40px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.seg{flex-wrap:wrap}.seg button{flex:1 1 auto;white-space:nowrap;padding-left:8px;padding-right:8px}
 </style>
 </head>
 <body>
@@ -384,6 +398,6 @@ b.gm{color:#c0392b}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=2.2.4"></script>
+<script src="app.js?v=2.3.0"></script>
 </body>
 </html>
