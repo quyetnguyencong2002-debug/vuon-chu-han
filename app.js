@@ -525,7 +525,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.3.0';
+const APP_VER='2.3.1';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -965,7 +965,7 @@ function renderRad(){
 function renderRadOne(){const r=RA[radSel],kk=(radSt().k||{})[r.n];
   const chars=r.ex.map(c=>{const d=RAC[c]||[];return '<button class="rch'+(c===radCh?' on':'')+'" data-rc="'+esc(c)+'"><span class="zh">'+esc(c)+'</span><b>'+esc(d[0]||'')+'</b><small>'+esc(d[2]||'')+'</small></button>'}).join('');
   let det='';if(radCh){const d=RAC[radCh]||[],h=HZ[radCh]||[],ws=wordsWith(radCh,6);
-    det='<div class="rdet"><div class="rdh"><span class="zh">'+esc(radCh)+'</span><span><b>'+esc(d[0]||'')+'</b> · '+esc(d[1]||'')+'<br>'+esc(d[2]||'')+'</span>'+(IDX[radCh]?'<button class="spk" data-say="'+esc(radCh)+'" aria-label="Nghe">🔊</button>':'')+'</div>'+
+    det='<div class="rdet"><div class="rdh"><span class="zh">'+esc(radCh)+'</span><span><b>'+esc(d[0]||'')+'</b> · '+esc(d[1]||'')+'<br>'+esc(d[2]||'')+'</span>'+(IDX[radCh]?'<button class="spk sm" data-say="'+esc(radCh)+'" aria-label="Nghe">'+SPK+'</button>':'')+'</div>'+
      (h[1]?'<div class="small">Thành phần: '+esc(h[1])+'</div>':'')+(h[2]?'<div class="small">Cách nhớ: '+esc(h[2])+'</div>':'')+
      (ws.length?'<div class="rws">'+ws.map(w=>'<span><b>'+esc(w.hz)+'</b> '+esc(w.py)+' · '+esc(w.vi)+(card(w.hz)?' '+plant(2):'')+'</span>').join('')+'</div>':'')+'</div>'}
   $('#app').innerHTML=topBar()+segBar('rad')+'<div class="box rone"><div class="lisrow"><button class="btn ghost" id="rback">← Danh sách</button><span class="small">Bộ số '+r.n+' · '+r.s+' nét</span></div>'+
@@ -998,8 +998,8 @@ function showRadQ(){const Z=RQ;let h;
     else{p=big(esc(r.p));sub='Bộ '+esc(capV(r.hv))+' ('+esc(r.vi)+'): chữ nào có bộ này?';opts=q.o.map(c=>'<span><span class="zh">'+esc(c)+'</span><small>'+esc((RAC[c]||[])[0]||'')+'</small></span>')}
     const done=Z.pick!=null;
     h='<div class="qlabel"><b>Bộ thủ</b> · '+esc(RQN[q.kind])+'</div><div class="box" style="text-align:center">'+p+'<div class="small">'+sub+'</div></div>'+
-     '<div class="p3o">'+opts.map((t,k)=>'<button data-ro="'+k+'" class="'+(done?(k===q.a?'right':k===Z.pick?'wrong':'dim'):'')+'"'+(done?' disabled':'')+'><b>'+(k+1)+'</b>'+t+'</button>').join('')+'</div>'+
-     (done?'<div class="rexp">'+(Z.pick===q.a?'<b>Đúng.</b> ':'<b>Chưa đúng.</b> ')+esc(radExp(q))+(q.c&&IDX[q.c]?' <button class="spk" data-say="'+esc(q.c)+'" aria-label="Nghe">🔊</button>':'')+'</div><button class="btn" id="rqnext" style="width:100%;margin-top:12px">'+(Z.i+1<Z.Q.length?'Câu tiếp':'Xem kết quả')+'</button>':'')}
+     '<div class="p3o rad">'+opts.map((t,k)=>'<button data-ro="'+k+'" class="'+(done?(k===q.a?'right':k===Z.pick?'wrong':'dim'):'')+'"'+(done?' disabled':'')+'><b>'+(k+1)+'</b>'+t+'</button>').join('')+'</div>'+
+     (done?'<div class="rqexp">'+(Z.pick===q.a?'<b>Đúng.</b> ':'<b>Chưa đúng.</b> ')+esc(radExp(q))+(q.c&&IDX[q.c]?' <button class="spk sm" data-say="'+esc(q.c)+'" aria-label="Nghe">'+SPK+'</button>':'')+'</div><button class="btn" id="rqnext" style="width:100%;margin-top:12px">'+(Z.i+1<Z.Q.length?'Câu tiếp':'Xem kết quả')+'</button>':'')}
   $('#game').innerHTML='<div class="gwrap"><div class="ghead"><button class="x" id="qx" aria-label="Thoát">×</button><div class="prog"><i style="width:'+(Z.done?100:Z.i/Z.Q.length*100)+'%"></i></div><div class="combo">'+(Z.done?'':Z.ok+'/'+Z.Q.length)+'</div></div>'+h+'</div>';
   bindSay($('#game'));$('#qx').onclick=quitRadQ;
   document.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>pickRad(+b.dataset.ro));

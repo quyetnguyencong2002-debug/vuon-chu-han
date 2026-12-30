@@ -369,9 +369,10 @@ b.gm{color:#c0392b}
 .rdet{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}.rdh{display:flex;gap:10px;align-items:center;margin-bottom:6px}.rdh .zh{font-family:"Noto Serif SC","Songti SC",serif;font-size:40px;line-height:1}.rdh .spk{margin-left:auto}
 .rws{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:14px}.rws svg{width:18px;height:18px;vertical-align:middle}
 .rqbig{font-family:"Noto Serif SC","Songti SC",serif;font-size:64px;line-height:1.15;color:var(--leaf);margin:4px 0}
-.p3o .zh{font-family:"Noto Serif SC","Songti SC",serif;font-size:24px}
-.rexp{margin-top:10px;font-size:14px}.spk{min-width:40px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
-.seg{flex-wrap:wrap}.seg button{flex:1 1 auto;white-space:nowrap;padding-left:8px;padding-right:8px}
+.p3o.rad .zh{font-family:"Noto Serif SC","Songti SC",serif;font-size:24px}
+.rqexp{margin-top:10px;font-size:14px}
+.seg button{white-space:nowrap;padding-left:6px;padding-right:6px}
+@media (max-width:560px){.seg{display:grid;grid-template-columns:repeat(6,1fr)}.seg button{grid-column:span 2}.seg button:nth-child(n+4){grid-column:span 3}}
 </style>
 </head>
 <body>
@@ -398,6 +399,6 @@ b.gm{color:#c0392b}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=2.3.0"></script>
+<script src="app.js?v=2.3.1"></script>
 </body>
 </html>
