@@ -525,7 +525,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.5.0';
+const APP_VER='2.6.0';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -1199,8 +1199,12 @@ function showGramEx(){const p=GX.p,q=GX.list[GX.i],n=GX.list.length,done=q.done;
     if(q.k==='o'){document.querySelectorAll('[data-wa]').forEach(b=>b.onclick=()=>{q.pick.push(+b.dataset.wa);showGramEx()});document.querySelectorAll('[data-wr]').forEach(b=>b.onclick=()=>{q.pick.splice(+b.dataset.wr,1);showGramEx()});$('#gchk').onclick=()=>grAnswer(q.pick)}
     if(q.k==='t'){const i=$('#gin');setTimeout(()=>i.focus(),50);i.onkeydown=e=>{if(e.key==='Enter')grAnswer(i.value)};$('#gchk').onclick=()=>grAnswer(i.value)}}
   else $('#gnx').onclick=()=>{GX.i++;if(GX.i>=n)return endGram();showGramEx()}}
+const GR_TW=/^(今天|明天|昨天|现在|每天|晚上|早上|下午|上午|中午|周末|最近|刚才|星期.|去年|今年|明年|后来|以后|以前)$/;
+function grOrdOk(q,u){const j=a=>a.join('').replace(exPunct,''),want=q.s.zh.replace(exPunct,'');const w=u.map(i=>q.ch[i]);if(j(w)===want)return true;
+  // chấp nhận đổi chỗ trạng ngữ thời gian với chủ ngữ ở đầu câu (今天我… / 我今天…)
+  if(w.length>2){const a=w[0],b=w[1],pr=/^(我|你|您|他|她|它|我们|你们|他们|她们|咱们|大家)$/;if((GR_TW.test(a)&&pr.test(b))||(pr.test(a)&&GR_TW.test(b))){if(j([b,a,...w.slice(2)])===want)return true}}return false}
 function grAnswer(u){const p=GX.p,q=GX.list[GX.i];if(q.done)return;q.done=true;q.u=u;let ok=0;
-  if(q.k==='f')ok=u===q.ans?1:0;else if(q.k==='o')ok=u.map(i=>q.ch[i]).join('').replace(exPunct,'')===q.s.zh.replace(exPunct,'')?1:0;
+  if(q.k==='f')ok=u===q.ans?1:0;else if(q.k==='o')ok=grOrdOk(q,u)?1:0;
   else{const c=checkReflex(u,q.s);const has=normHz(u).includes(p.m.replace(exPunct,''));ok=c.res==='ok'&&has?1:(c.res==='ok'||c.res==='near')?.5:0}
   q.ok=ok;GX.pts+=ok;inc('ans');if(ok===1){GX.ok++;inc('correct');GX.st++;cheer(GX.st);addXP(8);fly('+8');sfx('ok')}else{GX.st=0;sfx(ok?'seed':'bad');const got=thirst(pickWords([q.s.zh],3,p.lv));if(got.length)q.srs=thirstText(got)}
   save();showGramEx()}
@@ -1398,8 +1402,11 @@ const EXTIP={lw:'Nghe kỹ thanh điệu: nhiều từ chỉ khác nhau ở than
 function seedRng(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return ()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
 function sShuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function slice10(pool,n,c,seed){if(!pool.length)return [];const p=sShuf(pool,seedRng(seed));const out=[];for(let i=0;i<c;i++)out.push(p[(n*c+i)%p.length]);return out}
+function slice10u(pool,n,c,seed,key){if(!pool.length)return [];const p=sShuf(pool,seedRng(seed));const out=[],seen=new Set();for(let i=0;i<p.length&&out.length<c;i++){const x=p[(n*c+i)%p.length];const k=key(x);if(seen.has(k))continue;seen.add(k);out.push(x)}for(let i=0;out.length<c&&i<c;i++)out.push(p[(n*c+i)%p.length]);return out}
 const exPunct=/[。！？，、；：“”"…!?,.\s]/g;
 function exWords(L,need){const a=(BYLV[L]||[]).filter(need),b=L>1?(BYLV[L-1]||[]).filter(need):[];return a.concat(b.filter((x,i)=>i%2===0))}
+const EX_NOFILL=/^(希望|觉得|认为|喜欢|想|要|打算|决定|同意|知道|以为|担心|怕|害怕|开始|继续|准备|愿意|需要|应该|可以|能|会|敢|爱|习惯|记得|忘记|忘|发现|感觉|感到|相信|建议|允许|注意|学习|学|试|努力|坚持|希望|计划|记|讨厌|适合|必须|得|让|叫|请|帮|帮助|受到|加以|进行|结束|停止|禁止|负责|提醒|要求|鼓励|表示|说明|证明|接着|来得及|来不及)$|(今天|明天|昨天|现在|以前|以后|后来|最近|时候|周末|星期.|晚上|早上|上午|下午|中午|年|月|天|夜|刚才|当时|将来|过去|从前|平时|那时|小时候)$/;
+function posOf(h){const v=POS&&POS[h];return v?v.split(','):null}
 function exDis(pool,w,r,k,bad){const out=[],seen=new Set([w.hz]);for(const x of sShuf(pool,r)){if(out.length>=k)break;if(seen.has(x.hz)||(bad&&bad(x)))continue;seen.add(x.hz);out.push(x)}return out}
 function exChunks(zh,L){const s=zh.replace(/[。！？!?]+$/,'');const tok=[];let i=0;while(i<s.length){if(/[，、]/.test(s[i])&&tok.length){tok[tok.length-1]+=s[i];i++;continue}let hit=s[i];for(let n=Math.min(6,s.length-i);n>=2;n--){const k=s.slice(i,i+n);if(IDX[k]){hit=k;break}}tok.push(hit);i+=hit.length}
   const want=L<=3?5:L===4?5:6;while(tok.length>want){let bi=0,bl=1e9;for(let j=0;j<tok.length-1;j++){const l=tok[j].length+tok[j+1].length;if(l<bl&&!/[，、]$/.test(tok[j])){bl=l;bi=j}}tok.splice(bi,2,tok[bi]+tok[bi+1])}return tok}
@@ -1413,7 +1420,7 @@ function buildExam(L,n){const r=seedRng('ex'+L+'-'+n),bp=EXB[L],pages=[];const s
     if(k==='lw'||k==='rw')slice10(emW,n,c,sd(k)).forEach(w=>{const t=r()<.5;const o=t?w:exDis(emW,w,r,1,x=>x.em===w.em)[0];pages.push({sec,qs:[{k,w,show:o,ans:t?0:1,opts:['Đúng','Sai']}]})});
     else if(k==='lp')slice10(emW,n,c,sd(k)).forEach(w=>{const ds=exDis(emW,w,r,2,x=>x.em===w.em||w.ex.includes(x.hz));const o=sShuf([w,...ds],r);pages.push({sec,qs:[{k,w,cards:o,ans:o.indexOf(w)}]})});
     else if(k==='lsp')slice10(emW.filter(w=>w.ex.length>=4),n,c,sd(k)).forEach(w=>{const t=r()<.5;const o=t?w:exDis(emW,w,r,1,x=>x.em===w.em)[0];pages.push({sec,qs:[{k,w,show:o,ans:t?0:1,opts:['Đúng','Sai']}]})});
-    else if(k==='ls'){const pairs=[];q3.filter(x=>x.lv>=L-1).forEach(x=>x.qs.forEach((y,i)=>pairs.push({x,y,i})));slice10(pairs,n,c,sd(k)).forEach(({x,y})=>pages.push({sec,au:x,qs:[{k,x,y,ans:y.a,opts:y.o.map(o=>o[0])}]}))}
+    else if(k==='ls'){const pairs=[];q3.filter(x=>x.lv>=L-1).forEach(x=>x.qs.forEach((y,i)=>pairs.push({x,y,i})));slice10u(pairs,n,c,sd(k),e=>e.y.q[0]).forEach(({x,y})=>pages.push({sec,au:x,qs:[{k,x,y,ans:y.a,opts:y.o.map(o=>o[0])}]}))}
     else if(k==='lpq'){const lp=(LIS.p||[]).filter(p=>p.qs&&p.qs.length&&p.lv<=L&&p.lv>=L-1);let left=c;for(const p of slice10(lp,n,Math.ceil(c/2),sd(k))){if(left<=0)break;const qs=p.qs.slice(0,Math.min(p.qs.length,left)).map(y=>({k,lp:p,y,ans:y.a,opts:y.o.map(o=>o[0])}));left-=qs.length;pages.push({sec,lp:p,qs})}}
     else if(k==='rc'){let left=c;const cz=rcPool(L);for(const z of slice10(cz,n,Math.ceil(c/4)+1,sd(k))){if(left<=0)break;const m=Math.min(left,z.bl.length,L>=5?5:4);const bl=z.bl.slice(0,m);const bank=sShuf(bl.map(b=>b.w).concat(z.extra?[z.extra]:[]),r);
         const qs=bl.map(b=>({k,z,b,w:IDX[b.w],opts:bank,ans:bank.indexOf(b.w),tt:[z.s[b.i][0]]}));left-=qs.length;pages.push({sec,cz:{z,bl},qs})}}
@@ -1422,8 +1429,8 @@ function buildExam(L,n){const r=seedRng('ex'+L+'-'+n),bp=EXB[L],pages=[];const s
     else if(k==='lm'||k==='rm')slice10(exW,n,c,sd(k)).forEach(w=>{const ds=exDis(exW,w,r,3,x=>x.exv===w.exv);const o=sShuf([w,...ds],r);pages.push({sec,qs:[{k,w,opts:o.map(x=>x.exv),ans:o.indexOf(w)}]})});
     else if(k==='ltf'||k==='rt')slice10(exW,n,c,sd(k)).forEach(w=>pages.push({sec,qs:[tf(w,k)]}));
     else if(k==='lq'||k==='rq')slice10(q2,n,c,sd(k)).forEach(x=>pages.push({sec,qs:[{k,x,ans:x.a,opts:x.o.map(o=>o[0])}]}));
-    else if(k==='rf'){const pool=exW.filter(w=>w.ex.split(w.hz).length===2&&w.ex.replace(exPunct,'').length>=(L<=1?5:7));slice10(pool,n,c,sd(k)).forEach(w=>{const ds=exDis((BYLV[w.lv]||[]),w,r,3,x=>w.ex.includes(x.hz)||x.hz.includes(w.hz)||w.hz.includes(x.hz)||Math.abs(x.hz.length-w.hz.length)>1);const o=sShuf([w,...ds],r);pages.push({sec,qs:[{k,w,opts:o.map(x=>x.hz),ans:o.indexOf(w)}]})})}
-    else if(k==='ld'){let left=c;const ds=slice10(q3,n,Math.ceil(c/3),sd(k));for(const x of ds){if(left<=0)break;const qs=x.qs.slice(0,Math.min(3,left)).map(y=>({k,x,y,ans:y.a,opts:y.o.map(o=>o[0])}));left-=qs.length;pages.push({sec,au:x,qs})}}
+    else if(k==='rf'){const pool=exW.filter(w=>w.ex.split(w.hz).length===2&&w.ex.replace(exPunct,'').length>=(L<=1?5:7));slice10(pool,n,c,sd(k)).forEach(w=>{const base=x=>w.ex.includes(x.hz)||x.hz.includes(w.hz)||w.hz.includes(x.hz)||Math.abs(x.hz.length-w.hz.length)>1;const pw=posOf(w.hz),st=w.ex.indexOf(w.hz)===0;let ds=exDis((BYLV[w.lv]||[]),w,r,3,x=>{if(base(x))return true;const px=posOf(x.hz);if(!px||!pw)return true;if(px.some(t=>pw.includes(t)))return true;if(px.some(t=>'副连代介助'.includes(t))||EX_NOFILL.test(x.hz))return true;return false});if(ds.length<3)ds=ds.concat(exDis((BYLV[w.lv]||[]),w,r,3-ds.length,x=>base(x)||ds.includes(x)));const o=sShuf([w,...ds],r);pages.push({sec,qs:[{k,w,opts:o.map(x=>x.hz),ans:o.indexOf(w)}]})})}
+    else if(k==='ld'){let left=c;const ds=slice10(q3,n,Math.ceil(c/3)+3,sd(k)),seenQ=new Set();for(const x of ds){if(left<=0)break;const qs=x.qs.filter(y=>!seenQ.has(y.q[0])).slice(0,Math.min(3,left)).map(y=>({k,x,y,ans:y.a,opts:y.o.map(o=>o[0])}));qs.forEach(q=>seenQ.add(q.y.q[0]));if(!qs.length)continue;left-=qs.length;pages.push({sec,au:x,qs})}}
     else if(k==='rp'){let left=c;const cap=L>=5?3:L>=3?2:5;const ps=slice10(rds,n,Math.ceil(c/cap)+1,sd(k));for(const p of ps){if(left<=0)break;const qs=sShuf(p.qs,r).slice(0,Math.min(cap,left)).map(y=>({k,p,y,ans:y.a,opts:y.o.map(o=>o[0])}));left-=qs.length;pages.push({sec,psg:p,qs})}}
     else if(k==='ro'){const wins=[];(LIS.p||[]).filter(p=>p.lv<=L&&p.lv>=L-2).forEach(p=>{for(let i=0;i+3<=p.s.length;i+=3)wins.push({ss:p.s.slice(i,i+3).map(s=>[s[0],s[1],s[2]]),src:p.t})});rds.forEach(p=>{for(let i=0;i+3<=p.s.length;i+=3)wins.push({ss:p.s.slice(i,i+3).map(s=>[s[0],s[1],'']),src:p.t})});
       slice10(wins.filter(w=>w.ss.every(s=>s[0].length>=5)),n,c,sd(k)).forEach(w=>{const lab=sShuf([0,1,2],r);const shown=lab.map(i=>w.ss[i]);const corr=[0,1,2].map(i=>'ABC'[lab.indexOf(i)]).join('');
@@ -1441,7 +1448,8 @@ function exWriteScore(q){const u=normHz(q.u||'');if(!u)return 0;const cover=(()=
   if(q.k==='wp'){const need=EX.L<=2?4:EX.L===3?5:6;const has=u.includes(q.w.hz);q.why=[has?'':'chưa dùng từ '+q.w.hz,u.length>=need?'':'câu ngắn hơn '+need+' chữ',cover>=.8?'':'có chữ hoặc từ lạ'].filter(Boolean);return has&&u.length>=need&&cover>=.8?1:has?.5:0}
   const kwHit=q.kw.filter(h=>u.includes(h)).length/Math.max(1,q.kw.length);const len=Math.min(1,u.length/q.min);q.why=[u.length>=q.min?'':'mới '+u.length+'/'+q.min+' chữ',kwHit>=1?'':'thiếu từ: '+q.kw.filter(h=>!u.includes(h)).join('、'),cover>=.85?'':'có chữ hoặc từ lạ'].filter(Boolean);
   return Math.round((len*.4+kwHit*.4+(cover>=.85?.2:cover>=.7?.1:0))*10)/10}
-function exNeed(L){return Promise.all([loadListen(),loadRead(),loadReflex()])}
+let POS=null;function loadPOS(){if(POS)return Promise.resolve(POS);return dataFetch('data/pos.json').then(r=>r.json()).then(j=>POS=j).catch(()=>POS={})}
+function exNeed(L){return Promise.all([loadListen(),loadRead(),loadReflex(),loadPOS()])}
 function exKey(L,n){return 'e'+L+'-'+n}
 function renderExam(){if(!exLv)exLv=Math.min(5,Math.max(1,plotLv||1));
   const bp=EXB[exLv];const tot=bp.sec.reduce((a,s)=>a+s[2].reduce((b,p)=>b+p[1],0),0);const max=bp.sec.length*100;
