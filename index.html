@@ -372,7 +372,22 @@ b.gm{color:#c0392b}
 .p3o.rad .zh{font-family:"Noto Serif SC","Songti SC",serif;font-size:24px}
 .rqexp{margin-top:10px;font-size:14px}
 .seg button{white-space:nowrap;padding-left:6px;padding-right:6px}
-@media (max-width:560px){.seg{display:grid;grid-template-columns:repeat(6,1fr)}.seg button{grid-column:span 2}.seg button:nth-child(n+4){grid-column:span 3}}
+@media (max-width:560px){.seg{display:grid;grid-template-columns:repeat(3,1fr)}.seg button{grid-column:auto}}
+
+.zh2{font-family:"Noto Serif SC","Songti SC",serif}
+.wrkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.wrkpi b{display:block;font-size:22px}.wrkpi span{font-size:12px;color:var(--mut)}
+.wrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.wrt{font-family:"Noto Serif SC","Songti SC",serif;font-size:24px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.wrt.lrn{background:light-dark(#e2f6e9,#123c25);border-color:var(--leaf)}.wrt.due{background:light-dark(#fff3d6,#3a2e10);border-color:var(--sun)}.wrt.solid{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.wrlg i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);margin:0 3px 0 8px;vertical-align:-1px}.wrlg i.lrn{background:light-dark(#e2f6e9,#123c25);border-color:var(--leaf)}.wrlg i.due{background:light-dark(#fff3d6,#3a2e10);border-color:var(--sun)}.wrlg i.solid{background:var(--leaf);border-color:var(--leaf)}
+.wrsteps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 10px}.wrsteps button{font-size:12px;padding:7px 2px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:700;min-height:40px}.wrsteps button.on{background:var(--leaf);border-color:var(--leaf);color:#fff}.wrsteps button:disabled{opacity:.45}
+.wrhd{display:flex;gap:14px;align-items:center}.wrbig{font-size:76px;line-height:1;color:var(--leaf)}.wrpy{color:var(--leaf);font-size:20px}.wrhv{font-weight:800;letter-spacing:.06em}
+.wrinfo{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin-top:10px}.wrinfo>span:nth-child(odd){color:var(--mut)}
+.wrcue{text-align:center}.wrcue .zh2{font-size:26px}
+#wrbox{position:relative;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--card);border-radius:10px}#wrbox .wrgridsvg{position:absolute;inset:0;pointer-events:none}#wrtg{position:absolute;inset:0}
+#wrfb{text-align:center;min-height:1.6em;margin-top:6px}.wracts{justify-content:center;margin-top:6px;flex-wrap:wrap}
+.wrcard .rws .spk{width:34px;height:34px;min-width:34px}.okc{color:var(--ok)}.badc{color:var(--bad)}
+@media (max-width:380px){.wrkpi{grid-template-columns:repeat(2,1fr)}.wrsteps button{font-size:11px}}
 </style>
 </head>
 <body>
@@ -399,6 +414,6 @@ b.gm{color:#c0392b}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=2.4.0"></script>
+<script src="app.js?v=2.5.0"></script>
 </body>
 </html>
