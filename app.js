@@ -16,7 +16,7 @@ let KEY='vuonchu.v1';
 
 /* ---------- data ---------- */
 let W=[],IDX={},HZ={},EV=[],BYLV={};
-const LVNAMES={1:'HSK 1',2:'HSK 2',3:'HSK 3',4:'HSK 4',5:'HSK 5',6:'Chuyên ngành'};
+const LVNAMES={1:'HSK 1',2:'HSK 2',3:'HSK 3',4:'HSK 4',5:'HSK 5',6:'Chuyên ngành',7:'Mở rộng'};
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;
 async function getJSON(url,label){
   const r=await dataFetch(url);if(!r.ok)throw new Error(url+' '+r.status);
@@ -230,7 +230,7 @@ function renderHome(){const cn=counts(),d=today();const due=cn.due+cn.learn;cons
   const goal=(d.xpd||0)/S.set.goal;
   $('#app').innerHTML=topBar()+quoteCard(QPICK[0],'inline')+(risk&&sn?'<div class="warn">Chuỗi <b>'+sn+' ngày</b> đang chờ bạn. Chơi 1 vòng hôm nay để giữ chuỗi.</div>':'')+pathCard()+
   '<section class="hero"><h1>Vườn Chữ Hán</h1><p>'+st[5]+' cây nở hoa (đã thuộc) · '+(ws.length-st[0])+' / '+ws.length+' từ '+esc(LVNAMES[plotLv])+' đã gieo</p>'+
-  '<div class="lvtabs">'+[1,2,3,4,5,6].map(l=>'<button data-lv="'+l+'" class="'+(l===plotLv?'on':'')+'">'+LVNAMES[l]+'</button>').join('')+'</div>'+
+  '<div class="lvtabs">'+[1,2,3,4,5,6,7].map(l=>'<button data-lv="'+l+'" class="'+(l===plotLv?'on':'')+'">'+LVNAMES[l]+'</button>').join('')+'</div>'+
   '<div class="plot" id="plot" style="--cs:'+(ws.length>900?7:ws.length>400?9:13)+'px">'+plotHTML(plotLv)+'</div>'+
   '<div class="legend">'+[[1,'Hạt'],[2,'Mầm'],[3,'Cây non'],[4,'Cây lớn'],[5,'Nở hoa']].map(([s,t])=>'<span><i style="background:var(--s'+s+')"></i>'+t+' '+st[s]+'</span>').join('')+'<span><i style="outline:2px solid var(--sun)"></i>Khát nước</span></div>'+
   '<button class="play" id="play"><span>'+main+'<small>'+sub+'</small></span></button>'+
@@ -247,7 +247,7 @@ function renderCol(){const ws=(BYLV[colLv]||[]);const st=[0,0,0,0,0,0];ws.forEac
   const q=colQ.trim().toLowerCase();const qp=plain(q);
   let list=ws.filter(w=>(colStage<0||stage(card(w.hz))===colStage)&&(!q||w.hz.includes(q)||w.vi.toLowerCase().includes(q)||(qp&&plain(w.py).includes(qp))));
   const log=S.log;const keys=[];for(let i=13;i>=0;i--)keys.push(dayKey(addDays(Date.now(),-i)));const mxn=Math.max(1,...keys.map(k=>(log[k]||{}).n||0));
-  $('#app').innerHTML=topBar()+'<div class="chips">'+[1,2,3,4,5,6].map(l=>'<button data-cl="'+l+'" class="'+(l===colLv?'on':'')+'">'+LVNAMES[l]+'</button>').join('')+'</div>'+
+  $('#app').innerHTML=topBar()+'<div class="chips">'+[1,2,3,4,5,6,7].map(l=>'<button data-cl="'+l+'" class="'+(l===colLv?'on':'')+'">'+LVNAMES[l]+'</button>').join('')+'</div>'+
   '<div class="box"><div class="sum">'+[1,2,3,4,5].map(s=>'<button data-cs="'+s+'" style="border-radius:12px;padding:4px;'+(colStage===s?'background:var(--bg)':'')+'">'+plant(s)+'<b>'+st[s]+'</b>'+STN[s]+'</button>').join('')+'</div><p class="small" style="margin:8px 0 0">'+st[5]+' / '+ws.length+' từ đã thuộc vững (ôn cách nhau từ 21 ngày). '+st[0]+' từ chưa gieo.</p></div>'+
   '<div class="box" style="margin-top:12px"><h2>Hạt mới mỗi ngày (14 ngày)</h2><div class="bars">'+keys.map(k=>{const v=(log[k]||{}).n||0;return '<div style="height:'+(v/mxn*100)+'%"><span>'+(+k.slice(8))+'</span></div>'}).join('')+'</div><div style="height:20px"></div></div>'+
   '<input class="search" id="q" placeholder="Tìm chữ Hán, pinyin hoặc nghĩa" value="'+esc(colQ)+'" style="margin-top:12px">'+
@@ -525,7 +525,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.3.2';
+const APP_VER='2.4.0';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -595,7 +595,7 @@ function loadListen(){if(LIS)return Promise.resolve(LIS);if(!LISP)LISP=dataFetch
 function buildListen(){PBY={};PAT={};
   const reg=(t,c)=>{if(t&&!IDX[t]&&EXI[t]==null)EXI[t]=c};
   for(const p of LIS.p){const L={key:'p-'+p.id,lv:p.lv,sup:true,psg:p,t:'Kiểm tra nghe: '+p.t,at:p.at,ws:[],ss:p.s.map(s=>({hz:'',ex:s[0],exp:s[1],exv:s[2],au:p.au}))};
-    LBY[L.key]=L;PBY[p.id]=L;(PAT[p.at]||(PAT[p.at]=[])).push(L);p.s.forEach(s=>reg(s[0],p.au))}
+    LBY[L.key]=L;PBY[p.id]=L;(PAT[p.at]||(PAT[p.at]=[])).push(L);p.s.forEach(s=>reg(s[0],p.au));(p.qs||[]).forEach(y=>reg(y.q[0],p.au))}
   for(const q of LIS.q2){reg(q.q[0],q.au);q.o.forEach(o=>reg('M|'+o[0],q.au))}
   for(const x of LIS.q3){x.l.forEach(l=>reg((l[4]?'M|':'')+l[1],x.au));x.qs.forEach(y=>reg(y.q[0],x.au))}}
 /* từ trong câu (tách tham lam theo từ điển của vườn) */
@@ -1026,6 +1026,15 @@ document.addEventListener('keydown',e=>{if(!RQ||$('#game').classList.contains('h
 /* ---------- ngữ pháp theo bài ---------- */
 let GR=null,GRP=null,grLv=0,GX=null;
 function loadGram(){if(GR)return Promise.resolve(GR);if(!GRP)GRP=dataFetch('data/grammar.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(GR=j.g)).catch(e=>{GRP=null;throw e});return GRP}
+let G30=null,G30P=null,g30Open=false;
+function loadG30(){if(G30)return Promise.resolve(G30);if(!G30P)G30P=dataFetch('data/gram30.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>(G30=j.g)).catch(e=>{G30P=null;throw e});return G30P}
+function g30HTML(lv){if(!G30)return '<div class="box"><h2>Đề cương ngữ pháp HSK 3.0</h2><p class="small">Đang tải…</p></div>';const it=G30.filter(x=>x.lv===lv);const nl=it.filter(x=>x.gp.length).length,nw=it.filter(x=>!x.gp.length&&x.w.length).length;
+  let h='<div class="box"><h2>Đề cương ngữ pháp HSK 3.0</h2><p class="small">'+it.length+' mục ngữ pháp '+esc(LVNAMES[lv])+' trong đề cương chính thức (2025). '+nl+' mục có bài ngữ pháp liên quan (ghép tự động theo từ khóa), '+nw+' mục học qua từ vựng, '+(it.length-nl-nw)+' mục chưa có bài riêng.</p><div class="btnrow"><button class="btn ghost sm" id="g30t">'+(g30Open?'Thu gọn':'Xem từng mục')+'</button></div>';
+  if(g30Open){let cat='';it.forEach(x=>{if(x.c!==cat){cat=x.c;h+='<div class="ghd">'+esc(cat)+'</div>'}
+    const tag=x.gp.length?'<span class="dtag">có bài</span>':x.w.length?'<span class="dtag soft">qua từ vựng</span>':'<span class="small">chưa có bài riêng</span>';
+    h+='<div class="g30"><div><b class="zh">'+esc(x.t)+'</b> '+tag+'</div>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+(x.ex.length?'<div class="zh g30ex">'+x.ex.map(esc).join(' ｜ ')+'</div>':'')+
+      (x.gp.length?'<div class="g30l">'+x.gp.map(id=>{const gp=GR.find(p=>p.id===id);return gp?'<button class="btn ghost sm" data-gp="'+id+'">'+esc(gp.t)+'</button>':''}).join('')+'</div>':x.w.length?'<div class="small">Từ: <span class="zh">'+x.w.map(esc).join('、')+'</span></div>':'')+'</div>'})}
+  return h+'<p class="small">Nguồn: 《HSK 考试大纲》, Trung tâm Hợp tác Giao lưu Ngôn ngữ Trung – Ngoại, 11/2025.</p></div>'}
 function grN(){return Object.keys(S.les||{}).filter(k=>k.startsWith('g-')).length}
 function grCurLesson(lv){const ls=LESSONS.filter(L=>L.lv===lv&&!L.sup);for(const L of ls){if(L.ws.filter(w=>card(w.hz)).length/Math.max(1,L.ws.length)<.9)return L.no}return ls.length+1}
 function grNext(lv){if(!GR)return null;const sc=p=>(S.les||{})['g-'+p.id];const av=GR.filter(p=>p.lv<lv||(p.lv===lv&&p.lno<=grCurLesson(lv)));
@@ -1037,9 +1046,10 @@ function renderGram(){if(!grLv)grLv=Math.min(5,Math.max(1,plotLv||1));
   $('#app').innerHTML=topBar()+segBar('gram')+'<section class="hero"><h1>Ngữ pháp</h1><p>Mỗi điểm ngữ pháp gắn với một bài học: cấu trúc, giải thích, lỗi hay gặp, ví dụ, rồi 6 câu luyện tập. Câu sai đưa từ về vườn để tưới lại.</p></section>'+
   '<div class="chips">'+[1,2,3,4,5].map(l=>'<button data-gl="'+l+'" class="'+(l===grLv?'on':'')+'">'+LVNAMES[l]+'</button>').join('')+'</div>'+
   '<div class="box"><div class="lisrow"><span>'+ps.length+' điểm · đã học '+done+'</span>'+(nx?'<button class="btn" id="ggo">Học tiếp</button>':'')+'</div>'+
-  groups.map(g=>'<div class="ghd'+(g.lno===cl?' cur':'')+'">Bài '+g.lno+' · '+esc(g.lt)+(g.lno===cl?' <span class="dtag">bạn đang học</span>':g.lno>cl?' <span class="small">chưa tới</span>':'')+'</div>'+g.ps.map(p=>{const sc=(S.les||{})['g-'+p.id];return '<button class="lrow" data-gp="'+p.id+'"><span>'+esc(p.t)+'<small>'+esc(p.p)+'</small></span><b>'+(sc?sc.b+'%':'Mới')+'</b></button>'}).join('')).join('')+'</div>';
+  groups.map(g=>'<div class="ghd'+(g.lno===cl?' cur':'')+'">Bài '+g.lno+' · '+esc(g.lt)+(g.lno===cl?' <span class="dtag">bạn đang học</span>':g.lno>cl?' <span class="small">chưa tới</span>':'')+'</div>'+g.ps.map(p=>{const sc=(S.les||{})['g-'+p.id];return '<button class="lrow" data-gp="'+p.id+'"><span>'+esc(p.t)+'<small>'+esc(p.p)+'</small></span><b>'+(sc?sc.b+'%':'Mới')+'</b></button>'}).join('')).join('')+'</div>'+g30HTML(grLv);
+  if(!G30)loadG30().then(()=>{if(tab==='gram')renderGram()}).catch(()=>{});
   bindSeg();document.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{grLv=+b.dataset.gl;renderGram()});
-  const g=$('#ggo');if(g)g.onclick=()=>openGram(nx);document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>openGram(GR.find(p=>p.id===b.dataset.gp)))}
+  const g=$('#ggo');if(g)g.onclick=()=>openGram(nx);const gt=$('#g30t');if(gt)gt.onclick=()=>{g30Open=!g30Open;const y=scrollY;renderGram();scrollTo(0,y)};document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>openGram(GR.find(p=>p.id===b.dataset.gp)))}
 function openGram(p){if(!p)return;ctx();Promise.all([loadGram(),loadReflex()]).then(()=>{GX={p,mode:'learn'};$('#game').classList.remove('hide');document.body.style.overflow='hidden';showGramLearn()}).catch(()=>toast('Chưa tải được dữ liệu'))}
 function grHL(zh,m){return esc(zh).split(esc(m)).join('<b class="gm">'+esc(m)+'</b>')}
 function showGramLearn(){const p=GX.p;const sc=(S.les||{})['g-'+p.id];
@@ -1230,14 +1240,16 @@ function pathSheet(){const st=pathStats(),c=st.c;const sh=document.createElement
 /* ---------- luyện đề HSK (đề tự soạn theo cấu trúc HSK 2.0) ---------- */
 let EX=null,exLv=0,EXT=null;
 const EXB={
- 1:{min:40,pass:120,sec:[['L','Nghe',[['lw',5],['lp',5],['lm',5],['lq',5]]],['R','Đọc',[['rw',5],['rm',5],['rq',5],['rf',5]]]]},
- 2:{min:55,pass:120,sec:[['L','Nghe',[['lw',10],['lp',10],['lq',10],['ld',5]]],['R','Đọc',[['rm',5],['rf',5],['rt',5],['rq',10]]]]},
- 3:{min:90,pass:180,sec:[['L','Nghe',[['lp',10],['ltf',10],['lq',10],['ld',10]]],['R','Đọc',[['rq',10],['rf',10],['rp',10]]],['W','Viết',[['wo',5],['wc',5]]]]},
- 4:{min:105,pass:180,sec:[['L','Nghe',[['ltf',10],['lq',15],['ld',20]]],['R','Đọc',[['rf',10],['ro',10],['rp',20]]],['W','Viết',[['wo',10],['wt',5]]]]},
- 5:{min:125,pass:180,sec:[['L','Nghe',[['lq',20],['ld',25]]],['R','Đọc',[['rf',15],['rm',10],['rp',20]]],['W','Viết',[['wo',8],['wt',2]]]]}};
+ 1:{min:35,pass:120,sec:[['L','Nghe',[['lw',5],['lq',5],['lp',5],['lm',5]]],['R','Đọc',[['rw',5],['rm',5],['rq',5],['rf',5]]]]},
+ 2:{min:55,pass:180,sec:[['L','Nghe',[['lsp',5],['lp',10],['ld',10]]],['R','Đọc',[['rm',5],['rf',5],['rt',10],['rq',5]]],['W','Viết',[['wc',5],['wp',5]]]]},
+ 3:{min:78,pass:180,sec:[['L','Nghe',[['lp',10],['ltf',10],['ld',10]]],['R','Đọc',[['rq',10],['rf',10],['rp',10]]],['W','Viết',[['wc',5],['wp',5]]]]},
+ 4:{min:80,pass:180,sec:[['L','Nghe',[['ls',14],['lpq',18]]],['R','Đọc',[['rf',10],['rp',15],['rc',7]]],['W','Viết',[['wp',5],['we',1]]]]},
+ 5:{min:105,pass:180,sec:[['L','Nghe',[['ls',19],['lpq',16]]],['R','Đọc',[['rf',10],['rc',10],['rp',15]]],['W','Viết',[['we',2]]]]}};
+const EXWT={we:5};const EXMIN={4:80,5:100};
 const EXK={lw:'Nghe từ, đúng hay sai',lp:'Nghe câu, chọn hình',lm:'Nghe câu, chọn nghĩa',lq:'Nghe hỏi, chọn câu đáp',ld:'Nghe hội thoại',ltf:'Nghe câu, phán đoán đúng sai',
  rw:'Nhìn hình, đúng hay sai',rm:'Đọc câu, chọn nghĩa',rq:'Chọn câu đáp phù hợp',rf:'Chọn từ điền chỗ trống',rt:'Đọc câu, phán đoán đúng sai',ro:'Sắp xếp thứ tự câu',rp:'Đọc đoạn văn',
- wo:'Sắp xếp thành câu',wc:'Nhìn pinyin viết chữ',wt:'Viết câu theo nghĩa'};
+ wo:'Sắp xếp thành câu',wc:'Nhìn pinyin viết chữ',wt:'Viết câu theo nghĩa',
+ lsp:'Nghe câu, đúng hay sai với hình',ls:'Nghe hội thoại ngắn, trả lời câu hỏi',lpq:'Nghe đoạn văn, trả lời câu hỏi',rc:'Chọn từ điền vào đoạn văn',wp:'Nhìn hình, viết câu với từ cho sẵn',we:'Viết đoạn văn ngắn'};
 const EXTIP={lw:'Nghe kỹ thanh điệu: nhiều từ chỉ khác nhau ở thanh. Lặp lại từ trong đầu trước khi nhìn hình.',
  lp:'Trước khi nghe, nhìn nhanh 3 hình và đoán từ tiếng Trung của từng hình, rồi chờ nghe đúng từ đó.',
  lm:'Bắt từ khóa (ai, làm gì, khi nào) thay vì cố dịch từng chữ. Loại đáp án có chi tiết không khớp.',
@@ -1253,7 +1265,13 @@ const EXTIP={lw:'Nghe kỹ thanh điệu: nhiều từ chỉ khác nhau ở than
  rp:'Đọc câu hỏi trước, rồi tìm đoạn chứa từ khóa. Đáp án đúng thường diễn đạt lại ý trong bài bằng từ khác.',
  wo:'Xếp theo khung: Chủ ngữ + Thời gian + Nơi chốn + Động từ + Tân ngữ. Trạng từ (都, 也, 很, 已经) đứng trước động từ.',
  wc:'Nhìn pinyin và nghĩa của cả câu để đoán từ, rồi viết chữ. Ôn chữ hay quên bằng viết tay trong Từ điển.',
- wt:'Dùng đúng từ được cho, viết câu đơn giản và chắc chắn đúng ngữ pháp trước, rồi mới thêm chi tiết.'};
+ wt:'Dùng đúng từ được cho, viết câu đơn giản và chắc chắn đúng ngữ pháp trước, rồi mới thêm chi tiết.',
+ lsp:'Nghe cả câu, rồi so với hình: chỉ cần một chi tiết không khớp (người, đồ vật, hành động) là Sai.',
+ ls:'Đọc lướt 4 đáp án trước khi nghe để biết cần bắt thông tin gì. Câu hỏi thường rơi vào lượt nói cuối.',
+ lpq:'Đoạn văn chỉ nghe một lần. Đọc trước các đáp án, nghe ý chính ở câu đầu và câu cuối, ghi nhanh con số và lý do.',
+ rc:'Đọc cả câu có chỗ trống, xét từ loại cần điền (động từ, danh từ, liên từ). Điền từ chắc chắn trước, loại dần các từ còn lại.',
+ wp:'Dùng đúng từ cho sẵn, tả đúng hình. Câu đơn giản và đúng ngữ pháp tốt hơn câu dài mà sai.',
+ we:'Dàn ý 3 phần: mở (chuyện gì), thân (diễn biến, lý do), kết (cảm nghĩ). Dùng đủ các từ cho sẵn và viết đủ số chữ.'};
 function seedRng(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return ()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
 function sShuf(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function slice10(pool,n,c,seed){if(!pool.length)return [];const p=sShuf(pool,seedRng(seed));const out=[];for(let i=0;i<c;i++)out.push(p[(n*c+i)%p.length]);return out}
@@ -1271,12 +1289,19 @@ function buildExam(L,n){const r=seedRng('ex'+L+'-'+n),bp=EXB[L],pages=[];const s
   for(const [sec,sname,parts] of bp.sec)for(const [k,c] of parts){
     if(k==='lw'||k==='rw')slice10(emW,n,c,sd(k)).forEach(w=>{const t=r()<.5;const o=t?w:exDis(emW,w,r,1,x=>x.em===w.em)[0];pages.push({sec,qs:[{k,w,show:o,ans:t?0:1,opts:['Đúng','Sai']}]})});
     else if(k==='lp')slice10(emW,n,c,sd(k)).forEach(w=>{const ds=exDis(emW,w,r,2,x=>x.em===w.em||w.ex.includes(x.hz));const o=sShuf([w,...ds],r);pages.push({sec,qs:[{k,w,cards:o,ans:o.indexOf(w)}]})});
+    else if(k==='lsp')slice10(emW.filter(w=>w.ex.length>=4),n,c,sd(k)).forEach(w=>{const t=r()<.5;const o=t?w:exDis(emW,w,r,1,x=>x.em===w.em)[0];pages.push({sec,qs:[{k,w,show:o,ans:t?0:1,opts:['Đúng','Sai']}]})});
+    else if(k==='ls'){const pairs=[];q3.filter(x=>x.lv>=L-1).forEach(x=>x.qs.forEach((y,i)=>pairs.push({x,y,i})));slice10(pairs,n,c,sd(k)).forEach(({x,y})=>pages.push({sec,au:x,qs:[{k,x,y,ans:y.a,opts:y.o.map(o=>o[0])}]}))}
+    else if(k==='lpq'){const lp=(LIS.p||[]).filter(p=>p.qs&&p.qs.length&&p.lv<=L&&p.lv>=L-1);let left=c;for(const p of slice10(lp,n,Math.ceil(c/2),sd(k))){if(left<=0)break;const qs=p.qs.slice(0,Math.min(p.qs.length,left)).map(y=>({k,lp:p,y,ans:y.a,opts:y.o.map(o=>o[0])}));left-=qs.length;pages.push({sec,lp:p,qs})}}
+    else if(k==='rc'){let left=c;const cz=rcPool(L);for(const z of slice10(cz,n,Math.ceil(c/4)+1,sd(k))){if(left<=0)break;const m=Math.min(left,z.bl.length,L>=5?5:4);const bl=z.bl.slice(0,m);const bank=sShuf(bl.map(b=>b.w).concat(z.extra?[z.extra]:[]),r);
+        const qs=bl.map(b=>({k,z,b,w:IDX[b.w],opts:bank,ans:bank.indexOf(b.w),tt:[z.s[b.i][0]]}));left-=qs.length;pages.push({sec,cz:{z,bl},qs})}}
+    else if(k==='wp'){const ec={};W.forEach(w=>{if(w.em)ec[w.em]=(ec[w.em]||0)+1});slice10(emW.filter(w=>(w.lv===L||w.lv===L-1)&&ec[w.em]<=2),n,c,sd(k)).forEach(w=>pages.push({sec,qs:[{k,w,wt:1}]}))}
+    else if(k==='we'){const src=rds.filter(p=>p.lv===L||p.lv===L-1).concat((LIS.p||[]).filter(p=>p.lv===L));slice10(src,n,c,sd(k)).forEach(p=>{const kw=weKeys(p,L,r);pages.push({sec,qs:[{k,ps:p,kw,wt:EXWT.we,min:EXMIN[L]||80,tt:p.s.slice(0,2).map(s=>s[0])}]})})}
     else if(k==='lm'||k==='rm')slice10(exW,n,c,sd(k)).forEach(w=>{const ds=exDis(exW,w,r,3,x=>x.exv===w.exv);const o=sShuf([w,...ds],r);pages.push({sec,qs:[{k,w,opts:o.map(x=>x.exv),ans:o.indexOf(w)}]})});
     else if(k==='ltf'||k==='rt')slice10(exW,n,c,sd(k)).forEach(w=>pages.push({sec,qs:[tf(w,k)]}));
     else if(k==='lq'||k==='rq')slice10(q2,n,c,sd(k)).forEach(x=>pages.push({sec,qs:[{k,x,ans:x.a,opts:x.o.map(o=>o[0])}]}));
     else if(k==='rf'){const pool=exW.filter(w=>w.ex.split(w.hz).length===2&&w.ex.replace(exPunct,'').length>=(L<=1?5:7));slice10(pool,n,c,sd(k)).forEach(w=>{const ds=exDis((BYLV[w.lv]||[]),w,r,3,x=>w.ex.includes(x.hz)||x.hz.includes(w.hz)||w.hz.includes(x.hz)||Math.abs(x.hz.length-w.hz.length)>1);const o=sShuf([w,...ds],r);pages.push({sec,qs:[{k,w,opts:o.map(x=>x.hz),ans:o.indexOf(w)}]})})}
     else if(k==='ld'){let left=c;const ds=slice10(q3,n,Math.ceil(c/3),sd(k));for(const x of ds){if(left<=0)break;const qs=x.qs.slice(0,Math.min(3,left)).map(y=>({k,x,y,ans:y.a,opts:y.o.map(o=>o[0])}));left-=qs.length;pages.push({sec,au:x,qs})}}
-    else if(k==='rp'){let left=c;const ps=slice10(rds,n,Math.ceil(c/5),sd(k));for(const p of ps){if(left<=0)break;const qs=p.qs.slice(0,Math.min(5,left)).map(y=>({k,p,y,ans:y.a,opts:y.o.map(o=>o[0])}));left-=qs.length;pages.push({sec,psg:p,qs})}}
+    else if(k==='rp'){let left=c;const cap=L>=5?3:L>=3?2:5;const ps=slice10(rds,n,Math.ceil(c/cap)+1,sd(k));for(const p of ps){if(left<=0)break;const qs=sShuf(p.qs,r).slice(0,Math.min(cap,left)).map(y=>({k,p,y,ans:y.a,opts:y.o.map(o=>o[0])}));left-=qs.length;pages.push({sec,psg:p,qs})}}
     else if(k==='ro'){const wins=[];(LIS.p||[]).filter(p=>p.lv<=L&&p.lv>=L-2).forEach(p=>{for(let i=0;i+3<=p.s.length;i+=3)wins.push({ss:p.s.slice(i,i+3).map(s=>[s[0],s[1],s[2]]),src:p.t})});rds.forEach(p=>{for(let i=0;i+3<=p.s.length;i+=3)wins.push({ss:p.s.slice(i,i+3).map(s=>[s[0],s[1],'']),src:p.t})});
       slice10(wins.filter(w=>w.ss.every(s=>s[0].length>=5)),n,c,sd(k)).forEach(w=>{const lab=sShuf([0,1,2],r);const shown=lab.map(i=>w.ss[i]);const corr=[0,1,2].map(i=>'ABC'[lab.indexOf(i)]).join('');
         const perms=['ABC','ACB','BAC','BCA','CAB','CBA'].filter(p=>p!==corr);const o=sShuf([corr,...sShuf(perms,r).slice(0,3)],r);pages.push({sec,qs:[{k,win:w,shown,opts:o,ans:o.indexOf(corr)}]})})}
@@ -1286,12 +1311,19 @@ function buildExam(L,n){const r=seedRng('ex'+L+'-'+n),bp=EXB[L],pages=[];const s
     else if(k==='wt')slice10(rfs.filter(x=>x.lv===L&&x.zh.replace(exPunct,'').length>=7),n,c,sd(k)).forEach(x=>pages.push({sec,qs:[{k,x}]}));
   }
   let no=0;pages.forEach(p=>p.qs.forEach(q=>{q.no=++no;q.sec=p.sec;q.u=null}));return pages}
+function rcPool(L){const out=[];(RD||[]).filter(p=>p.lv<=L&&p.lv>=L-1).forEach(p=>{const bl=[],used=new Set();p.s.forEach((s,i)=>{if(bl.length>=6||i===0)return;const ws=wordsIn(s[0]).map(x=>x[0]).filter(h=>h.length>=2&&IDX[h]&&IDX[h].lv>=2&&IDX[h].lv<=L&&!used.has(h)&&s[0].split(h).length===2&&p.s.filter(t=>t[0].includes(h)).length===1);if(ws.length){const h=ws.sort((a,b)=>IDX[b].lv-IDX[a].lv||b.length-a.length)[0];used.add(h);bl.push({i,w:h})}});
+    if(bl.length>=3){const cand=(BYLV[L]||[]).filter(w=>w.hz.length>=2&&!used.has(w.hz)&&!p.s.some(t=>t[0].includes(w.hz)));out.push({p,s:p.s,bl,extra:cand.length?cand[(p.id.length*7+bl.length)%cand.length].hz:null})}});return out}
+function weKeys(p,L,r){const seen=new Set(),c=[];p.s.forEach(s=>wordsIn(s[0]).forEach(([h])=>{if(h.length>=2&&IDX[h]&&IDX[h].lv<=L&&IDX[h].lv>=2&&!seen.has(h)){seen.add(h);c.push(h)}}));return sShuf(c,r).slice(0,L>=5?5:4)}
+function exWriteScore(q){const u=normHz(q.u||'');if(!u)return 0;const cover=(()=>{const hit=wordsIn(u).reduce((a,[h])=>a+h.length,0);return hit/u.length})();
+  if(q.k==='wp'){const need=EX.L<=2?4:EX.L===3?5:6;const has=u.includes(q.w.hz);q.why=[has?'':'chưa dùng từ '+q.w.hz,u.length>=need?'':'câu ngắn hơn '+need+' chữ',cover>=.8?'':'có chữ hoặc từ lạ'].filter(Boolean);return has&&u.length>=need&&cover>=.8?1:has?.5:0}
+  const kwHit=q.kw.filter(h=>u.includes(h)).length/Math.max(1,q.kw.length);const len=Math.min(1,u.length/q.min);q.why=[u.length>=q.min?'':'mới '+u.length+'/'+q.min+' chữ',kwHit>=1?'':'thiếu từ: '+q.kw.filter(h=>!u.includes(h)).join('、'),cover>=.85?'':'có chữ hoặc từ lạ'].filter(Boolean);
+  return Math.round((len*.4+kwHit*.4+(cover>=.85?.2:cover>=.7?.1:0))*10)/10}
 function exNeed(L){return Promise.all([loadListen(),loadRead(),loadReflex()])}
 function exKey(L,n){return 'e'+L+'-'+n}
 function renderExam(){if(!exLv)exLv=Math.min(5,Math.max(1,plotLv||1));
   const bp=EXB[exLv];const tot=bp.sec.reduce((a,s)=>a+s[2].reduce((b,p)=>b+p[1],0),0);const max=bp.sec.length*100;
   const rows=[...Array(10)].map((_,i)=>{const sc=(S.les||{})[exKey(exLv,i+1)];return '<button class="lrow" data-ex="'+(i+1)+'"><span>Đề '+(i+1)+'<small>'+(sc?'Lần gần nhất '+sc.s+' · đã làm '+sc.n+' lần':'Chưa làm')+'</small></span><b class="'+(sc?(sc.b>=bp.pass?'pass':'fail'):'')+'">'+(sc?sc.b+'/'+max:'Mới')+'</b></button>'}).join('');
-  $('#app').innerHTML=topBar()+segBar('exam')+'<section class="hero"><h1>Luyện đề HSK</h1><p>Mỗi cấp có 10 đề tự soạn theo cấu trúc đề HSK: đủ phần thi, số câu, thời gian và điểm đỗ. Chỗ đề thật dùng tranh thì đề ở đây dùng hình biểu tượng. Nộp bài xong có điểm từng phần, đáp án, lời giải và gợi ý ôn.</p></section>'+
+  $('#app').innerHTML=topBar()+segBar('exam')+'<section class="hero"><h1>Luyện đề HSK</h1><p>Mỗi cấp có 10 đề tự soạn theo cấu trúc đề HSK 3.0 (thi từ 12/2026): đủ phần thi, số câu, thời gian và điểm đỗ. Chỗ đề thật dùng tranh thì đề ở đây dùng hình biểu tượng. Nộp bài xong có điểm từng phần, đáp án, lời giải và gợi ý ôn.</p></section>'+
   '<div class="chips">'+[1,2,3,4,5].map(l=>'<button data-el="'+l+'" class="'+(l===exLv?'on':'')+'">'+LVNAMES[l]+'</button>').join('')+'</div>'+
   '<div class="box"><h2>Cấu trúc đề '+LVNAMES[exLv]+'</h2><div class="small">'+tot+' câu · '+bp.min+' phút · đỗ từ '+bp.pass+'/'+max+' điểm · mỗi bài nghe được nghe '+(exLv<=3?'2 lần':'1 lần')+'</div>'+
   bp.sec.map(([s,nm,parts])=>'<div class="exsec"><b>'+nm+'</b> ('+parts.reduce((b,p)=>b+p[1],0)+' câu, 100 điểm): '+parts.map(p=>esc(EXK[p[0]])+' '+p[1]).join(' · ')+'</div>').join('')+'</div>'+
@@ -1304,14 +1336,20 @@ function exTick(){if(!EX||EX.done){clearInterval(EXT);return}const left=EX.end-D
 function exAll(){return EX.pages.flatMap(p=>p.qs)}
 async function exPlay(){const p=EX.pages[EX.pi];const lim=EX.L<=3?2:1;const k=EX.pi;if(!EX.done&&(EX.plays[k]||0)>=lim){toast('Đã nghe đủ '+lim+' lần như đề thật');return}
   if(!EX.done)EX.plays[k]=(EX.plays[k]||0)+1;const tok=EX.tok=(EX.tok||0)+1;const b=$('#eplay');if(b)b.classList.add('playing');exPlayInfo();
-  const q=p.qs[0];try{if(q.k==='lw')await say(q.w.hz);else if(q.k==='lp'||q.k==='lm'||q.k==='ltf')await say(q.w.ex);else if(q.k==='lq')await say(q.x.q[0]);
-    else if(q.k==='ld'){for(const l of p.au.l){if(!EX||EX.tok!==tok)break;await say((l[4]?'M|':'')+l[1]);await sleep(400)}}}catch(e){}
+  const q=p.qs[0];try{if(q.k==='lw')await say(q.w.hz);else if(q.k==='lp'||q.k==='lm'||q.k==='ltf'||q.k==='lsp')await say(q.w.ex);
+    else if(q.k==='lpq'){for(const s of p.lp.s){if(!EX||EX.tok!==tok)break;await say(s[0]);await sleep(350)}for(const y of p.qs){if(!EX||EX.tok!==tok)break;await sleep(700);await say(y.y.q[0])}}else if(q.k==='lq')await say(q.x.q[0]);
+    else if(q.k==='ld'||q.k==='ls'){for(const l of p.au.l){if(!EX||EX.tok!==tok)break;await say((l[4]?'M|':'')+l[1]);await sleep(400)}}}catch(e){}
   if(EX&&EX.tok===tok){const b2=$('#eplay');if(b2)b2.classList.remove('playing')}}
 function exPlayInfo(){const lim=EX.L<=3?2:1,u=EX.plays[EX.pi]||0;const i=$('#eplayn');if(i)i.textContent=EX.done?'Nghe lại':'Đã nghe '+u+'/'+lim+' lần'}
 function exQHTML(q){const done=EX.done,py=EX.py;const pyS=t=>py&&t?'<small class="py">'+esc(t)+'</small>':'';
-  const opt=(labels,sub)=>'<div class="p3o exo">'+labels.map((t,j)=>'<button data-q="'+q.no+'" data-o="'+j+'" class="'+(q.u===j?'sel ':'')+(done?(j===q.ans?'right':q.u===j?'wrong':'dim'):'')+'"'+(done?' disabled':'')+'><span class="k">'+(labels.length===2?(j?'✗':'✓'):'ABCD'[j])+'</span><span><span class="zh">'+t+'</span>'+(sub&&sub[j]?sub[j]:'')+'</span></button>').join('')+'</div>';
+  const opt=(labels,sub)=>'<div class="p3o exo">'+labels.map((t,j)=>'<button data-q="'+q.no+'" data-o="'+j+'" class="'+(q.u===j?'sel ':'')+(done?(j===q.ans?'right':q.u===j?'wrong':'dim'):'')+'"'+(done?' disabled':'')+'><span class="k">'+(labels.length===2?(j?'✗':'✓'):'ABCDEFG'[j])+'</span><span><span class="zh">'+t+'</span>'+(sub&&sub[j]?sub[j]:'')+'</span></button>').join('')+'</div>';
   const head=t=>'<div class="rqh"><b>'+q.no+'.</b> '+t+'</div>';let h='';
   if(q.k==='lw')h=head('<span class="small">Nghe một từ. Từ đó có khớp với hình không?</span>')+'<div class="exem">'+q.show.em+'<small>'+esc(q.show.vi)+'</small></div>'+opt(['Đúng','Sai']);
+  else if(q.k==='lsp')h=head('<span class="small">Nghe một câu. Câu đó có khớp với hình không?</span>')+'<div class="exem">'+q.show.em+'<small>'+esc(q.show.vi)+'</small></div>'+opt(['Đúng','Sai']);
+  else if(q.k==='ls'||q.k==='lpq')h=head('<span class="zh">'+esc(q.y.q[0])+'</span>'+pyS(q.y.q[1]))+opt(q.y.o.map(o=>esc(o[0])),q.y.o.map(o=>pyS(o[1])));
+  else if(q.k==='rc')h=head('<span class="small">Chỗ trống</span> <b>('+q.no+')</b>')+opt(q.opts.map(esc),q.opts.map(t=>pyS(IDX[t]&&IDX[t].py)));
+  else if(q.k==='wp')h=head('<span class="small">Nhìn hình, viết một câu có dùng từ</span> <b class="zh">'+esc(q.w.hz)+'</b>'+pyS(q.w.py))+'<div class="exem">'+q.w.em+'</div>'+(done?'':'<input class="search exin" data-wi="'+q.no+'" lang="zh-CN" autocomplete="off" placeholder="Gõ câu bằng chữ Hán" value="'+esc(q.u||'')+'">');
+  else if(q.k==='we')h=head('<span class="small">Viết một đoạn văn từ '+q.min+' chữ trở lên về chủ đề:</span> <b>'+esc(q.ps.t)+'</b>')+'<div class="small">Phải dùng đủ các từ: <b class="zh">'+q.kw.map(esc).join('、')+'</b></div>'+(done?'':'<textarea class="search exin exta" data-wi="'+q.no+'" data-cnt="'+q.no+'" lang="zh-CN" rows="6" placeholder="Gõ đoạn văn bằng chữ Hán">'+esc(q.u||'')+'</textarea><div class="small" id="wcn'+q.no+'">'+normHz(q.u||'').length+' / '+q.min+' chữ</div>');
   else if(q.k==='rw')h=head('<span class="zh">'+esc(q.w.hz)+'</span>'+pyS(q.w.py)+' <span class="small">khớp với hình không?</span>')+'<div class="exem">'+q.show.em+'<small>'+esc(q.show.vi)+'</small></div>'+opt(['Đúng','Sai']);
   else if(q.k==='lp')h=head('<span class="small">Nghe câu, chọn hình phù hợp</span>')+'<div class="excards">'+q.cards.map((w,j)=>'<button data-q="'+q.no+'" data-o="'+j+'" class="'+(q.u===j?'sel ':'')+(done?(j===q.ans?'right':q.u===j?'wrong':'dim'):'')+'"'+(done?' disabled':'')+'><span class="k">'+'ABC'[j]+'</span><span class="e">'+w.em+'</span><small>'+esc(w.vi)+'</small></button>').join('')+'</div>';
   else if(q.k==='lm')h=head('<span class="small">Nghe câu, chọn nghĩa đúng</span>')+opt(q.opts.map(esc));
@@ -1331,14 +1369,19 @@ function exQHTML(q){const done=EX.done,py=EX.py;const pyS=t=>py&&t?'<small class
   if(done)h+=exExplain(q);
   return '<div class="rq exq'+(done?(q.ok===1?' good':q.ok>0?' mid':' bad'):'')+'">'+h+'</div>'}
 function exLine(zh,py,vi,au){return '<div class="exl">'+(au?'<button class="spk sm" data-say="'+esc(au)+'" aria-label="Nghe">'+SPK+'</button>':'')+'<div><span class="zh">'+esc(zh)+'</span>'+(py?'<small class="py">'+esc(py)+'</small>':'')+(vi?'<small>'+esc(vi)+'</small>':'')+'</div></div>'}
-function exExplain(q){const R=q.ok===1?'Đúng. ':q.ok>0?'Đúng một phần. ':'';const A=i=>q.opts&&q.opts.length===2?(i?'Sai':'Đúng'):'ABCD'[i];
-  const lead=(q.k==='wo'||q.k==='wc'||q.k==='wt')?R:R+(q.ok===1?'':'Đáp án đúng là <b>'+A(q.ans)+'</b>. ');let b='';const w=q.w;
+function exExplain(q){const R=q.ok===1?'Đúng. ':q.ok>0?'Đúng một phần. ':'';const A=i=>q.opts&&q.opts.length===2?(i?'Sai':'Đúng'):'ABCDEFG'[i];
+  const lead=(q.k==='wo'||q.k==='wc'||q.k==='wt'||q.k==='wp'||q.k==='we')?R:R+(q.ok===1?'':'Đáp án đúng là <b>'+A(q.ans)+'</b>. ');let b='';const w=q.w;
   if(q.k==='lw'||q.k==='rw')b=exLine(w.hz,w.py,w.vi,w.hz)+'<div>'+(q.ans===0?'Hình đúng là '+esc(q.show.vi)+'.':'Hình là '+esc(q.show.vi)+' ('+esc(q.show.hz)+'), còn từ '+esc(w.hz)+' nghĩa là '+esc(w.vi)+'.')+'</div>';
   else if(q.k==='lp')b=exLine(w.ex,w.exp,w.exv,w.ex)+'<div>Từ khóa: <b>'+esc(w.hz)+'</b> '+esc(w.py)+' · '+esc(w.vi)+'.</div>';
   else if(q.k==='lm'||q.k==='rm')b=exLine(w.ex,w.exp,w.exv,w.ex);
   else if(q.k==='ltf'||q.k==='rt')b=exLine(w.ex,w.exp,w.exv,w.ex)+'<div>'+(q.ans===0?'Câu ★ đúng với nghĩa câu gốc.':'Câu ★ không khớp với câu gốc, nên là Sai.')+'</div>';
   else if(q.k==='lq'||q.k==='rq')b=exLine(q.x.q[0],q.x.q[1],q.x.q[2],q.x.q[0])+exLine(q.x.o[q.ans][0],q.x.o[q.ans][1],q.x.o[q.ans][2],'M|'+q.x.o[q.ans][0]);
   else if(q.k==='rf')b=exLine(w.ex,w.exp,w.exv,w.ex)+'<div><b>'+esc(w.hz)+'</b> '+esc(w.py)+' · '+esc(w.vi)+'.</div>';
+  else if(q.k==='lsp')b=exLine(w.ex,w.exp,w.exv,w.ex)+'<div>'+(q.ans===0?'Hình đúng là '+esc(q.show.vi)+'.':'Hình là '+esc(q.show.vi)+', còn câu nói về '+esc(w.vi)+' ('+esc(w.hz)+').')+'</div>';
+  else if(q.k==='ls'||q.k==='lpq')b='<div class="small">'+esc(q.y.q[2])+' → '+esc(q.y.o[q.ans][2])+'</div>';
+  else if(q.k==='rc')b='<div>Từ đúng: <b class="zh">'+esc(q.b.w)+'</b> '+esc(w?w.py:'')+' · '+esc(w?w.vi:'')+'</div>'+exLine(q.z.s[q.b.i][0],q.z.s[q.b.i][1],'');
+  else if(q.k==='wp')b=(q.u?'<br>Bạn viết: <span class="zh">'+esc(q.u)+'</span><br>':'')+(q.why&&q.why.length?'<div class="small">Chưa đạt: '+esc(q.why.join('; '))+'.</div>':'')+'Câu tham khảo:'+exLine(w.ex,w.exp,w.exv,w.ex)+'<div class="small">Chấm tự động: có dùng từ cho sẵn, đủ độ dài, không có chữ lạ. Hãy tự so với câu tham khảo.</div>';
+  else if(q.k==='we')b='<div>Bạn viết '+normHz(q.u||'').length+' chữ, được '+Math.round(q.ok*100)+'% số điểm câu này.</div>'+(q.why&&q.why.length?'<div class="small">Cần sửa: '+esc(q.why.join('; '))+'.</div>':'')+'<div class="small">Chấm tự động theo độ dài, các từ bắt buộc và chữ viết đúng, không chấm được ý và ngữ pháp. Đoạn văn tham khảo:</div>'+q.ps.s.map(x=>exLine(x[0],x[1],x[2]||'')).join('');
   else if(q.k==='ld')b='<div class="small">'+esc(q.y.q[2])+' → '+esc(q.y.o[q.ans][2])+'</div>';
   else if(q.k==='rp')b='<div class="small">'+esc(q.y.q[2])+' → '+esc(q.y.o[q.ans][2])+' · dẫn chứng ở câu '+q.y.ev+' của đoạn</div><div>'+esc(q.y.x)+'</div>';
   else if(q.k==='ro')b=q.win.ss.map(s=>exLine(s[0],s[1],s[2])).join('');
@@ -1347,8 +1390,8 @@ function exExplain(q){const R=q.ok===1?'Đúng. ':q.ok>0?'Đúng một phần. '
   else if(q.k==='wt')b=(q.u?'Bạn viết: <span class="zh">'+esc(q.u)+'</span><br>':'')+'Câu tham khảo:'+exLine(q.x.zh,q.x.py,'')+(q.alt?'<div class="small">'+q.alt+'</div>':'');
   return '<div class="rexp">'+lead+'<span class="small">'+esc(EXK[q.k])+'</span>'+b+'</div>'}
 function showExam(){if(!EX)return;const {pages,done}=EX;if(done&&EX.pi<0)return showExamRes();const p=pages[EX.pi];const all=exAll();const ans=all.filter(q=>exAnswered(q)).length;
-  const secN={L:'Nghe',R:'Đọc',W:'Viết'}[p.sec];const ctxH=p.psg?'<div class="rpass">'+p.psg.s.map(([zh,py],i)=>'<span class="rs">'+(done?'<sup>'+(i+1)+'</sup>':'')+esc(zh)+(EX.py?'<small class="py">'+esc(py)+'</small>':'')+'</span>').join('')+'</div>':'';
-  const ld=done&&p.au?'<div class="box exscript">'+p.au.l.map(l=>exLine(l[0]+'：'+l[1],l[2],l[3],(l[4]?'M|':'')+l[1])).join('')+'</div>':'';
+  const secN={L:'Nghe',R:'Đọc',W:'Viết'}[p.sec];const ctxH=p.cz?rcHTML(p):p.psg?'<div class="rpass">'+p.psg.s.map(([zh,py],i)=>'<span class="rs">'+(done?'<sup>'+(i+1)+'</sup>':'')+esc(zh)+(EX.py?'<small class="py">'+esc(py)+'</small>':'')+'</span>').join('')+'</div>':'';
+  const ld=done&&p.au?'<div class="box exscript">'+p.au.l.map(l=>exLine(l[0]+'：'+l[1],l[2],l[3],(l[4]?'M|':'')+l[1])).join('')+'</div>':done&&p.lp?'<div class="box exscript">'+p.lp.s.map(l=>exLine(l[0],l[1],l[2],l[0])).join('')+'</div>':'';
   const play=p.sec==='L'?'<div class="prompt"><button class="spk" id="eplay" aria-label="Nghe">'+SPK+'</button><div class="sub" id="eplayn"></div></div>':'';
   const grid=EX.grid?'<div class="exgrid">'+all.map(q=>{const pi=pages.findIndex(pp=>pp.qs.includes(q));return '<button data-gp="'+pi+'" class="'+(pi===EX.pi?'cur ':'')+(done?(q.ok===1?'right':q.ok>0?'mid':'wrong'):exAnswered(q)?'sel':'')+'">'+q.no+'</button>'}).join('')+'</div>':'';
   $('#game').innerHTML='<div class="gwrap">'+'<div class="ghead"><button class="x" id="qx" aria-label="Thoát">×</button><div class="prog"><i style="width:'+(ans/all.length*100)+'%"></i></div><div class="combo" id="etm">'+(done?EX.total+'đ':'')+'</div></div>'+
@@ -1367,7 +1410,8 @@ function showExam(){if(!EX)return;const {pages,done}=EX;if(done&&EX.pi<0)return 
     document.querySelectorAll('[data-q][data-o]').forEach(b=>b.onclick=()=>{byNo(+b.dataset.q).u=+b.dataset.o;const y=$('#game').scrollTop;showExam();$('#game').scrollTop=y});
     document.querySelectorAll('[data-wa]').forEach(b=>b.onclick=()=>{const q=byNo(+b.dataset.wa);q.pick.push(+b.dataset.c);q.u=q.pick.length===q.ch.length?q.pick.slice():null;const y=$('#game').scrollTop;showExam();$('#game').scrollTop=y});
     document.querySelectorAll('[data-wr]').forEach(b=>b.onclick=()=>{const q=byNo(+b.dataset.wr);q.pick.splice(+b.dataset.j,1);q.u=null;const y=$('#game').scrollTop;showExam();$('#game').scrollTop=y});
-    document.querySelectorAll('[data-wi]').forEach(i=>i.oninput=()=>{byNo(+i.dataset.wi).u=i.value.trim()||null})}}
+    document.querySelectorAll('[data-wi]').forEach(i=>i.oninput=()=>{byNo(+i.dataset.wi).u=i.value.trim()||null;if(i.dataset.cnt){const c=$('#wcn'+i.dataset.cnt),q=byNo(+i.dataset.cnt);if(c)c.textContent=normHz(i.value).length+' / '+q.min+' chữ'}})}}
+function rcHTML(p){const by={};p.qs.forEach(q=>by[q.b.i]=q);return '<div class="rpass">'+p.cz.z.s.map(([zh,py],i)=>{const q=by[i];let t=esc(zh);if(q)t=t.replace(esc(q.b.w),'<span class="blank">（'+q.no+'）'+(EX.done?'<b>'+esc(q.b.w)+'</b>':'')+'</span>');return '<span class="rs">'+t+(EX.py&&!q?'<small class="py">'+esc(py)+'</small>':'')+'</span>'}).join('')+'</div>'+'<div class="small">Từ cho sẵn: <b class="zh">'+p.qs[0].opts.map(esc).join('　')+'</b></div>'}
 function exAnswered(q){return q.u!=null&&q.u!==''}
 function exGo(i){if(i<0||i>=EX.pages.length)return;EX.tok=(EX.tok||0)+1;if(SRC)try{SRC.stop()}catch(e){}EX.pi=i;showExam();$('#game').scrollTop=0}
 function submitExam(){if(!EX||EX.done)return;EX.done=true;clearInterval(EXT);EX.tok=(EX.tok||0)+1;if(SRC)try{SRC.stop()}catch(e){}
@@ -1375,11 +1419,12 @@ function submitExam(){if(!EX||EX.done)return;EX.done=true;clearInterval(EXT);EX.
   all.forEach(q=>{inc('ans');let ok=0;
     if(q.k==='wo')ok=q.u&&q.u.map(i=>q.ch[i]).join('').replace(exPunct,'')===q.x.zh.replace(exPunct,'')?1:0;
     else if(q.k==='wc')ok=q.u&&normHz(q.u)===q.w.hz?1:0;
+    else if(q.k==='wp'||q.k==='we')ok=exWriteScore(q);
     else if(q.k==='wt'){const c=checkReflex(q.u||'',q.x);const has=normHz(q.u||'').includes(q.x.k);ok=c.res==='ok'&&has?1:(c.res==='ok'||c.res==='near')&&has?.5:0;const alts=rfAlts(q.x.zh);if(alts.length)q.alt='Cách nói khác: '+alts.slice(0,2).map(esc).join(' / ')}
     else ok=q.u===q.ans?1:0;q.ok=ok;if(ok===1){nOk++;inc('correct')}
-    const t=q.w?[q.w.ex||q.w.hz]:q.x&&q.x.q?[q.x.q[0],q.x.o[q.x.a][0]]:q.x&&q.x.zh?[q.x.zh]:q.y&&q.p?[q.p.s[q.y.ev-1][0]]:q.y?[q.y.q[0],q.y.o[q.y.a][0]]:q.win?q.win.ss.map(s=>s[0]):[];
+    const t=q.tt?q.tt:q.w?[q.w.ex||q.w.hz]:q.x&&q.x.q?[q.x.q[0],q.x.o[q.x.a][0]]:q.x&&q.x.zh?[q.x.zh]:q.y&&q.p?[q.p.s[q.y.ev-1][0]]:q.y?[q.y.q[0],q.y.o[q.y.a][0]]:q.win?q.win.ss.map(s=>s[0]):[];
     seenT.push(...t);if(ok<1)wrongT.push(...t)});
-  const bp=EXB[EX.L];EX.secs=bp.sec.map(([s,nm])=>{const qs=all.filter(q=>q.sec===s);const pts=Math.round(qs.reduce((a,q)=>a+q.ok,0)/qs.length*100);return {s,nm,pts,ok:qs.filter(q=>q.ok===1).length,n:qs.length}});
+  const bp=EXB[EX.L];EX.secs=bp.sec.map(([s,nm])=>{const qs=all.filter(q=>q.sec===s);const wt=q=>q.wt||1;const pts=Math.round(qs.reduce((a,q)=>a+q.ok*wt(q),0)/qs.reduce((a,q)=>a+wt(q),0)*100);return {s,nm,pts,ok:qs.filter(q=>q.ok===1).length,n:qs.length}});
   EX.total=EX.secs.reduce((a,x)=>a+x.pts,0);EX.max=bp.sec.length*100;EX.pass=EX.total>=bp.pass;EX.used=Math.min(bp.min*60000,Date.now()-(EX.end-bp.min*60000));
   const kinds={};all.forEach(q=>{const k=kinds[q.k]||(kinds[q.k]={n:0,ok:0});k.n++;k.ok+=q.ok});EX.kinds=kinds;
   const gain=nOk*3+(EX.pass?60:0);addXP(gain);fly('+'+gain);sfx(EX.pass?'end':'ok');
