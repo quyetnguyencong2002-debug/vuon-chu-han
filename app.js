@@ -528,7 +528,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.7.0';
+const APP_VER='2.7.1';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -975,7 +975,7 @@ function renderRadOne(){const r=RA[radSel],kk=(radSt().k||{})[r.n];
    '<div class="rbig"><div class="zh">'+esc(r.p)+'</div><h2>BỘ '+esc(r.hv.toUpperCase())+'</h2><div>'+esc(r.vi)+'</div>'+
    (radOth(r).length||r.t?'<div class="small">'+(radOth(r).length?'Các dạng khác: <b class="zh2">'+esc(radOth(r).join(' '))+'</b>':'')+(r.t?' · Phồn thể: <b class="zh2">'+esc(r.t)+'</b>':'')+'</div>':'')+
    (kk?'<div class="small">Bạn đã trả lời đúng bộ này '+(kk[0]||0)+' lần.</div>':'')+'</div>'+
-   '<h2 style="margin-top:12px">Chữ trong vườn có bộ này ('+r.cnt+')</h2>'+(r.ex.length?'<p class="small" style="margin:0 0 8px">Bấm một chữ để xem cách nhớ và các từ có chữ đó.</p><div class="rgrid">'+chars+'</div>'+det:'<p class="small">Chưa có chữ nào trong 4.214 từ của vườn dùng bộ này.</p>')+'</div>';
+   '<h2 style="margin-top:12px">Chữ trong vườn có bộ này ('+r.cnt+')</h2>'+(r.ex.length?'<p class="small" style="margin:0 0 8px">Bấm một chữ để xem cách nhớ và các từ có chữ đó.</p><div class="rgrid">'+chars+'</div>'+det:'<p class="small">Chưa có chữ nào trong '+W.length.toLocaleString('vi-VN')+' từ của vườn dùng bộ này.</p>')+'</div>';
   bindSeg();bindSay($('#app'));$('#rback').onclick=()=>{radSel=-1;radCh='';renderRad()};
   document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{radCh=radCh===b.dataset.rc?'':b.dataset.rc;renderRadOne();const d=document.querySelector('.rdet');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})})}
 function pk(a,n,ex){return shuffle(a.filter(x=>!(ex||[]).includes(x))).slice(0,n)}
