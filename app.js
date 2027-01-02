@@ -171,10 +171,21 @@ let EXI={};const AUDIO_BASE=window.AUDIO_BASE||'';
 function dataFetch(pth){const loc=()=>fetch(vq(pth));if(!AUDIO_BASE)return loc();return fetch(AUDIO_BASE+pth+'?v='+APP_VER).then(r=>{if(!r.ok)throw 0;return r}).catch(loc)}
 function bigFetch(pth){const loc=()=>fetch(vq(pth));if(!AUDIO_BASE)return loc();return fetch(AUDIO_BASE+pth+'?d=1').then(r=>{if(!r.ok)throw 0;return r}).catch(loc)}
 function loadChunk(c){if(c==null)return Promise.reject();if(CH[c])return Promise.resolve(CH[c]);if(!CHP[c]){const f=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});const pth='audio/a'+pad2(c)+'.json';CHP[c]=f(AUDIO_BASE+pth).catch(e=>{if(AUDIO_BASE)return f(pth);throw e}).then(j=>(CH[c]=j)).catch(e=>{delete CHP[c];throw e})}return CHP[c]}
-function b64(u){const s=atob(u.split(',')[1]);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b.buffer}
+function b64(u){const s=atob(u.indexOf(',')>=0?u.split(',')[1]:u);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b.buffer}
+/* mỗi câu đọc là một file mp3 riêng (audio/c/<gói>/<băm>.mp3): chỉ tải đúng câu cần phát, gói json cũ chỉ để dự phòng */
+function cyrb53(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+const RAWP={},BUFK=[];let RAWN=0;
+function clipPath(t){const c=chunkOf(t);return c==null?null:'audio/c/'+c+'/'+cyrb53(t).toString(36)+'.mp3'}
+function fetchClip(t){if(RAWP[t])return RAWP[t];const p=clipPath(t);if(!p)return Promise.reject();const f=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
+  RAWP[t]=f(AUDIO_BASE+p).catch(e=>{if(AUDIO_BASE)return f(p);throw e}).catch(()=>loadChunk(chunkOf(t)).then(j=>{const u=j[t];if(!u)throw 0;return b64(u)})).catch(e=>{delete RAWP[t];throw e});
+  if(++RAWN>400){const k=Object.keys(RAWP);for(let i=0;i<100;i++)delete RAWP[k[i]];RAWN=Object.keys(RAWP).length}return RAWP[t]}
+const PQ=[];let PQn=0;
+function prefetch(ts,fresh){if(fresh)PQ.length=0;for(const t of ts||[])if(t&&!BUF[t]&&!RAWP[t]&&chunkOf(t)!=null&&!PQ.includes(t))PQ.push(t);pumpPQ()}
+function pumpPQ(){while(PQn<3&&PQ.length){const t=PQ.shift();if(BUF[t]||RAWP[t])continue;PQn++;fetchClip(t).catch(()=>{}).then(()=>{PQn--;pumpPQ()})}}
+function keepBuf(t,b){BUF[t]=b;BUFK.push(t);while(BUFK.length>80)delete BUF[BUFK.shift()]}
 let TOKN=0;
 async function say(text,rate){if(!text)return;const a=ctx();
-  try{if(!a)throw 0;let buf=BUF[text];if(!buf){const j=await loadChunk(chunkOf(text));const u=j[text];if(!u)throw 0;buf=await new Promise((res,rej)=>{const p=a.decodeAudioData(b64(u),res,rej);if(p&&p.then)p.then(res,rej)});BUF[text]=buf}
+  try{if(!a)throw 0;let buf=BUF[text];if(!buf){const ab=await fetchClip(text);buf=await new Promise((res,rej)=>{const p=a.decodeAudioData(ab.slice(0),res,rej);if(p&&p.then)p.then(res,rej)});keepBuf(text,buf)}
     if(a.state!=='running'){try{await Promise.race([a.resume(),sleep(1500)])}catch(e){}}
     if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}
     if(SRC)try{SRC.stop()}catch(e){}const s=a.createBufferSource();s.buffer=buf;const r=rate||1;if(r!==1)s.playbackRate.value=r;s.connect(a.destination);s.start();SRC=s;audioOK=true;
@@ -346,7 +357,7 @@ function bindImport(after){const out=m=>{const e=$('#oldr');if(e)e.textContent=m
 let G=null,combo=0;
 function startRound(mode){ctx();const list=makeRound(mode);if(!list.length){toast('Chưa có từ nào để chơi');return}
   G={list,i:0,mode,xp:0,ok:0,bad:0,graded:0,newc:0,grow:0,dry:0,missed:[],fixAdded:false,maxC:0,prevType:'',total:list.filter(x=>x.t!=='intro').length};
-  combo=today().cb||0;const chs=new Set(list.flatMap(x=>(x.hzs||[x.hz])).map(h=>IDX[h]&&IDX[h].au));chs.forEach(c=>loadChunk(c).catch(()=>{}));
+  combo=today().cb||0;prefetch(list.flatMap(x=>(x.hzs||[x.hz])),true);
   $('#game').classList.remove('hide');document.body.style.overflow='hidden';step()}
 function quit(){$('#game').classList.add('hide');document.body.style.overflow='';G=null;hideFb();save();render()}
 function head(){const done=G.list.slice(0,G.i).filter(x=>x.t!=='intro').length;const tot=G.list.filter(x=>x.t!=='intro').length;
@@ -398,10 +409,10 @@ let fbEl=null,advT=0;
 function showFb(ok,w,res){hideFb();fbEl=document.createElement('div');fbEl.className='fb '+(ok?'good':'bad');
   let srs='';if(res&&res.changed){const s0=stage(res.old),s1=stage(res.c);srs='<div class="srs">'+plant(s1)+(s1>s0?'Cây lớn lên: '+STN[s0]+' → '+STN[s1]:s1<s0?'Cây héo về '+STN[s1]:STN[s1])+' · gặp lại '+esc(whenTxt(res.c))+'</div>'}
   else if(G.it.practice&&ok)srs='<div class="srs">Ôn thêm, lịch ôn giữ nguyên</div>';
-  fbEl.innerHTML='<div class="fbin"><h3>'+(ok?cheerTxt(combo>=5?'Tuyệt, combo '+combo:'Chính xác'):'Chưa đúng')+'</h3><div class="ans"><span class="a1">'+esc(w.hz)+'</span><span class="a2"><b>'+esc(w.py)+'</b> · <span class="hv">'+esc(hvOf(w.hz))+'</span><br>'+esc(w.vi)+'</span><button class="spk sm" data-say="'+esc(w.hz)+'" aria-label="Nghe">'+SPK+'</button>'+(w.ex?'<button class="spk sm" data-say="'+esc(w.ex)+'" aria-label="Nghe câu ví dụ" style="background:var(--leafd)">'+SPK+'</button>':'')+'</div>'+srs+'<button class="next" id="nx">Tiếp (Space)</button></div>';
+  fbEl.innerHTML='<div class="fbin"><h3>'+(ok?cheerTxt(combo>=5?'Tuyệt, combo '+combo:'Chính xác'):'Chưa đúng')+'</h3><div class="ans"><span class="a1">'+esc(w.hz)+'</span><span class="a2"><b>'+esc(w.py)+'</b> · <span class="hv">'+esc(hvOf(w.hz))+'</span><br>'+esc(w.vi)+'</span><button class="spk sm" data-say="'+esc(w.hz)+'" aria-label="Nghe">'+SPK+'</button>'+'</div>'+(w.ex?'<div class="fbex"><button class="spk sm" data-say="'+esc(w.ex)+'" aria-label="Nghe câu ví dụ" style="background:var(--leafd)">'+SPK+'</button><div><div class="zh">'+esc(w.ex)+'</div>'+(w.exp?'<div class="fbpy">'+esc(w.exp)+'</div>':'')+(w.exv?'<div class="fbvi">'+esc(w.exv)+'</div>':'')+'</div></div>':'')+srs+'<button class="next" id="nx">Tiếp (Space)</button></div>';
   document.body.appendChild(fbEl);bindSay(fbEl);requestAnimationFrame(()=>fbEl&&fbEl.classList.add('show'));
   fbEl.querySelector('#nx').onclick=next;G.wait=next;
-  if(ok&&S.set.adv){const cl=CHL&&Date.now()-CHL.t<6000?CHL.html.replace(/<[^>]*>/g,'').length:0;advT=setTimeout(()=>{if(G&&G.wait===next)next()},cl?Math.min(6500,2400+cl*60):1300);fbEl.onpointerdown=()=>clearTimeout(advT)}}
+  if(ok&&S.set.adv){const cl=CHL&&Date.now()-CHL.t<6000?CHL.html.replace(/<[^>]*>/g,'').length:0;advT=setTimeout(()=>{if(G&&G.wait===next)next()},cl?Math.min(6500,2400+cl*60):(w.ex?Math.min(4500,1800+w.ex.length*90):1300));fbEl.onpointerdown=()=>clearTimeout(advT)}}
 function hideFb(){clearTimeout(advT);if(fbEl){fbEl.remove();fbEl=null}}
 function showMatch(hzs){const ws=hzs.map(h=>IDX[h]);const L=shuffle(ws.map(w=>({k:w.hz,t:w.hz,hz:1}))),R=shuffle(ws.map(w=>({k:w.hz,t:w.vi})));
   let sel=null,left=4,miss=0;const t0=performance.now();
@@ -476,7 +487,7 @@ function lesSheet(key){const L=LBY[key];const sc=lesScore(L);const sh=document.c
 function startDict(key,mode,only){ctx();const L=LBY[key];const isS=mode==='s';let list=only||(isS?L.ss:L.ws).slice();if(!only&&!isS)list=shuffle(list);
   if(!list.length){toast('Bài này chưa có câu để chép');return}
   D={L,key,mode,isS,list:list.map(w=>({w})),i:0,xp:0,pts:0,hints:0,res:[],fix:!!only,missed:[]};
-  const chs=new Set(list.map(w=>w.au));chs.forEach(c=>loadChunk(c).catch(()=>{}));
+  prefetch(list.flatMap(w=>[w.ex,w.hz]),true);
   $('#game').classList.remove('hide');document.body.style.overflow='hidden';showDict()}
 const dText=w=>D.isS?w.ex:w.hz;
 function dHead(){const tot=D.list.length;return '<div class="ghead"><button class="x" id="qx" aria-label="Thoát">×</button><div class="prog"><i style="width:'+(D.i/tot*100)+'%"></i></div><div class="combo">'+(D.i+1)+'/'+tot+'</div></div>'}
@@ -528,7 +539,7 @@ addEventListener('keydown',e=>{if(!D||$('#game').classList.contains('hide'))retu
   if(e.key==='Enter'&&!e.repeat){const b=$('#fx')||$('#ag')||$('#dok');if(b){e.preventDefault();b.click()}}});
 
 /* ---------- câu động lực & tranh thủy mặc ---------- */
-const APP_VER='2.7.1';
+const APP_VER='2.7.2';
 const QUOTES=[
 ['谁言寸草心，报得三春晖。','Shuí yán cùn cǎo xīn, bào dé sān chūn huī.','Ai bảo tấm lòng ngọn cỏ nhỏ, báo đáp được nắng ấm ba xuân.','Mạnh Giao, Du tử ngâm','孝','Bố mẹ đã cho bạn cả mùa xuân. Học hôm nay là bắt đầu báo đáp.',1],
 ['树欲静而风不止，子欲养而亲不待。','Shù yù jìng ér fēng bù zhǐ, zǐ yù yǎng ér qīn bú dài.','Cây muốn lặng mà gió chẳng ngừng, con muốn phụng dưỡng mà cha mẹ chẳng đợi.','Hàn Thi ngoại truyện','孝','Đừng để lúc muốn báo hiếu thì đã muộn. Giỏi lên từ hôm nay.',2],
@@ -616,7 +627,7 @@ function thirstText(got){return got.length?plant(2)+'Đưa về vườn để t�
 function pickWords(texts,max,lv){const mn=lv===8?6:lv>=6?5:(lv||1);const seen=new Set(),ws=[];texts.forEach(t=>wordsIn(t).forEach(([h])=>{if(!seen.has(h)){seen.add(h);ws.push(IDX[h])}}));
   return ws.filter(w=>card(w.hz)&&RK(w.lv)>=mn).sort((a,b)=>RK(b.lv)-RK(a.lv)||b.hz.length-a.hz.length).slice(0,max||6).map(w=>w.hz)}
 /* ---- chép đoạn: màn mở đầu ---- */
-function startPassage(key){ctx();const L=LBY[key];if(!L)return;loadChunk(L.psg.au).catch(()=>{});
+function startPassage(key){ctx();const L=LBY[key];if(!L)return;prefetch(L.psg.s.map(x=>x[0]).concat((L.psg.qs||[]).map(y=>y.q[0])),true);
   D=null;PG={L,tok:(TOKN+=1000)};$('#game').classList.remove('hide');document.body.style.overflow='hidden';
   const sc=lesScore(L);
   $('#game').innerHTML='<div class="gwrap dict"><div class="ghead"><button class="x" id="qx" aria-label="Thoát">×</button><div class="prog"><i style="width:0"></i></div><div class="combo">'+L.ss.length+' câu</div></div>'+
@@ -655,11 +666,13 @@ function lisHead(i,n,lab){return '<div class="ghead"><button class="x" id="qx" a
 function quitLis(){if(L2)L2.tok++;if(L3)L3.tok++;L2=L3=null;$('#game').classList.add('hide');document.body.style.overflow='';save();render()}
 /* Part 2 */
 function prio(arr,kf){const r=x=>{const v=(S.les||{})[kf(x)];return !v?0:(v.s||0)<100?1:2};return shuffle(arr.slice()).sort((a,b)=>r(a)-r(b))}
-function startP2(lv,given){ctx();const pool=given||prio(LIS.q2.filter(x=>x.lv===lv),x=>'q-'+x.id).slice(0,10);if(!pool.length)return;loadChunk(pool[0].au).catch(()=>{});
+function startP2(lv,given){ctx();const pool=given||prio(LIS.q2.filter(x=>x.lv===lv),x=>'q-'+x.id).slice(0,10);if(!pool.length)return;prefetch(pool.slice(0,2).flatMap(p2Clips),true);
   L2={lv,list:pool,i:0,ok:0,xp:0,tok:(TOKN+=1000),res:[]};$('#game').classList.remove('hide');document.body.style.overflow='hidden';showP2()}
 async function playP2(){const q=L2.list[L2.i],tok=++L2.tok;const mark=k=>document.querySelectorAll('.abc button').forEach((b,j)=>b.classList.toggle('playing',j===k));
   mark(-1);await say(q.q[0]);for(let k=0;k<3;k++){if(!L2||L2.tok!==tok)return;await sleep(600);if(!L2||L2.tok!==tok)return;mark(k);await say('M|'+q.o[k][0])}if(L2&&L2.tok===tok)mark(-1)}
-function showP2(){const q=L2.list[L2.i];L2.ans=null;
+function p2Clips(q){return q?[q.q[0]].concat(q.o.map(o=>'M|'+o[0])):[]}
+function p3Clips(x){return x?x.l.map(l=>(l[4]?'M|':'')+l[1]).concat(x.qs.map(y=>y.q[0])):[]}
+function showP2(){const q=L2.list[L2.i];L2.ans=null;prefetch(p2Clips(q).concat(p2Clips(L2.list[L2.i+1])));
   $('#game').innerHTML='<div class="gwrap dict">'+lisHead(L2.i,L2.list.length,'Hỏi đáp · '+esc(LVNAMES[L2.lv]))+
   '<div class="prompt"><button class="spk" id="rp" aria-label="Nghe lại">'+SPK+'</button><div class="sub">Nghe câu hỏi, rồi chọn câu trả lời phù hợp</div></div>'+
   '<div class="abc">'+['A','B','C'].map((l,k)=>'<button data-k="'+k+'"><b>'+l+'</b></button>').join('')+'</div><div class="small dkeys">Phím 1, 2, 3 hoặc A, B, C để chọn · Space: nghe lại</div><div id="dres"></div></div>';
@@ -676,12 +689,12 @@ function answerP2(k){if(!L2||L2.ans!=null)return;const q=L2.list[L2.i];L2.ans=k;
   show();const dr=$('#dres');if(dr&&dr.scrollIntoView)dr.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function nextP2(){if(!L2)return;L2.i++;if(L2.i>=L2.list.length)return endLis('l2-'+L2.lv,L2,'Hỏi đáp',()=>startP2(L2.lv));showP2()}
 /* Part 3 */
-function startP3(list){ctx();list=list.filter(Boolean);if(!list.length)return;loadChunk(list[0].au).catch(()=>{});
+function startP3(list){ctx();list=list.filter(Boolean);if(!list.length)return;prefetch(p3Clips(list[0]),true);
   L3={list,i:0,ok:0,n:0,xp:0,tok:(TOKN+=1000)};$('#game').classList.remove('hide');document.body.style.overflow='hidden';showP3()}
 async function playP3(){const x=L3.list[L3.i],tok=++L3.tok;const st=$('#pst');
   for(let k=0;k<x.l.length;k++){if(!L3||L3.tok!==tok)return;const s=$('#pst');if(s)s.textContent='Lượt nói '+(k+1)+' / '+x.l.length;const l=x.l[k];await say((l[4]?'M|':'')+l[1]);await sleep(450)}
   if(L3&&L3.tok===tok){const s=$('#pst');if(s)s.textContent='Đã nghe hết. Trả lời 3 câu hỏi bên dưới.'}}
-function showP3(){const x=L3.list[L3.i];L3.pick=[null,null,null];L3.done=false;
+function showP3(){const x=L3.list[L3.i];L3.pick=[null,null,null];L3.done=false;prefetch(p3Clips(x).concat(p3Clips(L3.list[L3.i+1])));
   const draw=()=>{$('#p3q').innerHTML=x.qs.map((y,qi)=>'<div class="p3"><div class="p3q"><button class="spk sm" data-say="'+esc(y.q[0])+'" aria-label="Nghe câu hỏi">'+SPK+'</button><div><div class="zh">'+(qi+1)+'. '+esc(y.q[0])+'</div>'+(S.set.lpy!==false?'<div class="py">'+esc(y.q[1])+'</div>':'')+(S.set.lvi?'<div class="small">'+esc(y.q[2])+'</div>':'')+'</div></div>'+
     '<div class="p3o">'+y.o.map((o,oi)=>'<button data-q="'+qi+'" data-o="'+oi+'" class="'+(L3.pick[qi]===oi?'sel':'')+(L3.done?(oi===y.a?' right':L3.pick[qi]===oi?' wrong':' dim'):'')+'"'+(L3.done?' disabled':'')+'><b>'+'ABCD'[oi]+'</b><span><span class="zh">'+esc(o[0])+'</span>'+(S.set.lpy!==false?'<small>'+esc(o[1])+'</small>':'')+(S.set.lvi?'<small>'+esc(o[2])+'</small>':'')+'</span></button>').join('')+'</div></div>').join('');
     bindSay($('#p3q'));const tg=$('#p3tog');tg.innerHTML=lisToggles();bindToggles(draw);
@@ -1469,7 +1482,8 @@ function startExam(L,n){ctx();$('#game').classList.remove('hide');document.body.
   exNeed(L).then(()=>{const pages=buildExam(L,n);EX={L,n,pages,pi:0,tok:(TOKN+=1000),done:false,plays:{},py:L<=2,end:Date.now()+EXB[L].min*60000,grid:false};clearInterval(EXT);EXT=setInterval(exTick,1000);showExam()}).catch(()=>{$('#game').innerHTML='<div class="gwrap"><p style="margin:40px 0">Chưa tải được dữ liệu đề. Kiểm tra mạng rồi thử lại.</p><button class="btn" id="qx">Đóng</button></div>';$('#qx').onclick=quitExam})}
 function exTick(){if(!EX||EX.done){clearInterval(EXT);return}const left=EX.end-Date.now();const t=$('#etm');if(t){const m=Math.max(0,Math.floor(left/60000)),s=Math.max(0,Math.floor(left/1000)%60);t.textContent=m+':'+String(s).padStart(2,'0');t.classList.toggle('warn',left<300000)}if(left<=0){toast('Hết giờ, bài được nộp tự động');submitExam()}}
 function exAll(){return EX.pages.flatMap(p=>p.qs)}
-async function exPlay(){const p=EX.pages[EX.pi];const lim=EX.L<=3?2:1;const k=EX.pi;if(!EX.done&&(EX.plays[k]||0)>=lim){toast('Đã nghe đủ '+lim+' lần như đề thật');return}
+function exClips(p){const q=p&&p.qs&&p.qs[0];if(!q)return [];if(q.k==='lw')return [q.w.hz];if(q.k==='lp'||q.k==='lm'||q.k==='ltf'||q.k==='lsp')return [q.w.ex];if(q.k==='lpq')return p.lp.s.map(s=>s[0]).concat(p.qs.map(y=>y.y.q[0]));if(q.k==='lq')return [q.x.q[0]];if((q.k==='ld'||q.k==='ls')&&p.au)return p.au.l.map(l=>(l[4]?'M|':'')+l[1]);return []}
+async function exPlay(){const p=EX.pages[EX.pi];prefetch(exClips(p).concat(exClips(EX.pages[EX.pi+1])));const lim=EX.L<=3?2:1;const k=EX.pi;if(!EX.done&&(EX.plays[k]||0)>=lim){toast('Đã nghe đủ '+lim+' lần như đề thật');return}
   if(!EX.done)EX.plays[k]=(EX.plays[k]||0)+1;const tok=EX.tok=(EX.tok||0)+1;const b=$('#eplay');if(b)b.classList.add('playing');exPlayInfo();
   const q=p.qs[0];try{if(q.k==='lw')await say(q.w.hz);else if(q.k==='lp'||q.k==='lm'||q.k==='ltf'||q.k==='lsp')await say(q.w.ex);
     else if(q.k==='lpq'){for(const s of p.lp.s){if(!EX||EX.tok!==tok)break;await say(s[0]);await sleep(350)}for(const y of p.qs){if(!EX||EX.tok!==tok)break;await sleep(700);await say(y.y.q[0])}}else if(q.k==='lq')await say(q.x.q[0]);
@@ -1540,7 +1554,7 @@ function showExam(){if(!EX)return;const {pages,done}=EX;if(done&&EX.pi<0)return 
   const pv=$('#eprev');if(pv)pv.onclick=()=>exGo(EX.pi-1);const nx=$('#enext');if(nx)nx.onclick=()=>exGo(EX.pi+1);
   const sb=$('#esub');if(sb)sb.onclick=()=>{const left=all.filter(q=>!exAnswered(q)).length;if(!left||confirm('Còn '+left+' câu chưa làm. Nộp bài luôn?'))submitExam()};
   ['#eres','#eres2'].forEach(id=>{const e=$(id);if(e)e.onclick=()=>{EX.pi=-1;showExamRes()}});
-  if(p.sec==='L'){$('#eplay').onclick=exPlay;exPlayInfo();if(!done&&!EX.plays[EX.pi])setTimeout(()=>{if(EX&&EX.pages[EX.pi]===p)exPlay()},350)}
+  if(p.sec==='L'){prefetch(exClips(p).concat(exClips(pages[EX.pi+1])));$('#eplay').onclick=exPlay;exPlayInfo();if(!done&&!EX.plays[EX.pi])setTimeout(()=>{if(EX&&EX.pages[EX.pi]===p)exPlay()},350)}
   if(!done){const byNo=n=>all.find(q=>q.no===n);
     document.querySelectorAll('[data-q][data-o]').forEach(b=>b.onclick=()=>{byNo(+b.dataset.q).u=+b.dataset.o;const y=$('#game').scrollTop;showExam();$('#game').scrollTop=y});
     document.querySelectorAll('[data-wa]').forEach(b=>b.onclick=()=>{const q=byNo(+b.dataset.wa);q.pick.push(+b.dataset.c);q.u=q.pick.length===q.ch.length?q.pick.slice():null;const y=$('#game').scrollTop;showExam();$('#game').scrollTop=y});
